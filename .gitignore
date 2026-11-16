@@ -1,0 +1,8 @@
+/Hyperspace-OLD/
+result
+result-*
+/pkg/
+/src/
+*.pkg.tar.*
+*~
+nohup.out

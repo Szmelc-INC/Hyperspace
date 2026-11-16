@@ -1,0 +1,293 @@
+#!/usr/bin/env bash
+# clip — passive Wayland clipboard history (wl-paste --watch → cliphist) with a
+# fuzzel picker. Nothing here ever holds the selection in the background, so it
+# cannot stall pastes into Electron/Qt apps the way persist daemons can.
+set -uo pipefail
+
+VERSION=1.0.0
+UNITS=(clip-watch-text.service clip-watch-image.service)
+READ_TIMEOUT=${CLIP_TIMEOUT:-3}
+CONFLICTS=(wl-clip-persist clipman clipse copyq greenclip parcellite klipper)
+
+# ── colors ────────────────────────────────────────────────────────────────────
+color=1
+[[ -n ${NO_COLOR-} || ! -t 1 ]] && color=0
+for a in "$@"; do [[ $a == --no-color ]] && color=0; done
+if (( color )); then
+  C_ACC=$'\e[38;2;31;138;138m'; C_SIL=$'\e[38;2;192;192;192m'; C_ERR=$'\e[38;2;184;58;58m'
+  C_OK=$'\e[38;2;127;255;212m'; C_B=$'\e[1m'; C_D=$'\e[2m'; C_0=$'\e[0m'
+else
+  C_ACC= C_SIL= C_ERR= C_OK= C_B= C_D= C_0=
+fi
+args=(); for a in "$@"; do [[ $a == --no-color ]] || args+=("$a"); done
+set -- "${args[@]+"${args[@]}"}"
+
+die()  { printf '%sclip:%s %s\n' "$C_ERR" "$C_0" "$*" >&2; exit 1; }
+ok()   { printf '%s✓%s %s\n' "$C_OK" "$C_0" "$*"; }
+warn() { printf '%s!%s %s\n' "$C_ERR" "$C_0" "$*"; }
+need() { command -v "$1" >/dev/null || die "missing dependency: $1"; }
+jstr() { local s=${1//\\/\\\\}; s=${s//\"/\\\"}; s=${s//$'\t'/\\t}; s=${s//$'\n'/\\n}; printf '"%s"' "$s"; }
+
+# ── help ──────────────────────────────────────────────────────────────────────
+help_main() {
+  cat <<EOF
+${C_ACC}${C_B}clip${C_0} ${C_SIL}$VERSION${C_0} — passive Wayland clipboard history
+
+${C_B}USAGE${C_0}
+  clip ${C_ACC}<command>${C_0} [options]
+
+${C_B}COMMANDS${C_0}
+  ${C_ACC}pick${C_0}                 pick a history entry with fuzzel and put it on the clipboard
+  ${C_ACC}list${C_0}   [-n N] [--json] list history (newest first)
+  ${C_ACC}get${C_0}    [INDEX]        print entry INDEX (1 = newest; default 1)
+  ${C_ACC}copy${C_0}   [TEXT...]      copy TEXT (or stdin) to the clipboard
+  ${C_ACC}paste${C_0}                print the clipboard (with a ${READ_TIMEOUT}s timeout, never hangs)
+  ${C_ACC}del${C_0}                  pick history entries to delete
+  ${C_ACC}clear${C_0}  [-y]           wipe the whole history
+  ${C_ACC}status${C_0} [--json]       watcher state, current offer, history size
+  ${C_ACC}doctor${C_0} [--fix]        detect clipboard daemons that fight over the selection
+  ${C_ACC}start${C_0} | ${C_ACC}stop${C_0} | ${C_ACC}restart${C_0}  control the watcher services
+  ${C_ACC}completion${C_0} <zsh|bash|fish>  print a shell completion script
+
+${C_B}OPTIONS${C_0}
+  -h, --help           help (also per command: clip <command> -h)
+  -V, --version        print version
+      --no-color       disable colors (also NO_COLOR=1)
+
+${C_B}ENVIRONMENT${C_0}
+  CLIP_TIMEOUT         clipboard read timeout in seconds (default 3)
+
+${C_B}KEYS${C_0}
+  ${C_SIL}SUPER+SHIFT+V${C_0}        clip pick
+EOF
+}
+
+help_cmd() {
+  case $1 in
+    pick)   echo "clip pick — choose an entry in fuzzel; it is decoded and copied (images too)." ;;
+    list)   echo "clip list [-n N] [--json] — list history; -n limits the count." ;;
+    get)    echo "clip get [INDEX] — print entry INDEX (1 = newest) to stdout." ;;
+    copy)   echo "clip copy [TEXT...] — copy arguments, or stdin when none are given." ;;
+    paste)  echo "clip paste — print the clipboard; gives up after CLIP_TIMEOUT seconds." ;;
+    del)    echo "clip del — pick entries in fuzzel to remove from history." ;;
+    clear)  echo "clip clear [-y] — wipe the history (asks unless -y)." ;;
+    status) echo "clip status [--json] — services, current MIME offer, history size." ;;
+    doctor) echo "clip doctor [--fix] — find conflicting clipboard daemons; --fix stops them and (re)starts the watchers." ;;
+    completion) echo "clip completion <zsh|bash|fish> — print completion script." ;;
+    *)      echo "clip $1 — see clip --help" ;;
+  esac
+}
+
+# ── helpers ───────────────────────────────────────────────────────────────────
+nth_line() { cliphist list | sed -n "${1}p"; }
+
+fuzzel_pick() {
+  need fuzzel
+  cliphist list | fuzzel --dmenu --with-nth 2 --prompt "${1:-clip}  " --width 80 --lines 15
+}
+
+conflicts_running() {
+  local p
+  for p in "${CONFLICTS[@]}"; do pgrep -x "$p" >/dev/null && echo "$p"; done
+}
+
+# ── commands ──────────────────────────────────────────────────────────────────
+cmd_pick() {
+  need cliphist; need wl-copy
+  local sel; sel=$(fuzzel_pick clip) || exit 0
+  [[ -n $sel ]] || exit 0
+  printf '%s' "$sel" | cliphist decode | wl-copy
+}
+
+cmd_list() {
+  need cliphist
+  local n=0 json=0
+  while (($#)); do case $1 in -n) n=$2; shift 2 ;; --json) json=1; shift ;; *) die "list: unknown option $1" ;; esac; done
+  local out; if ((n > 0)); then out=$(cliphist list | head -n "$n"); else out=$(cliphist list); fi
+  if ((json)); then
+    local first=1 id prev; printf '['
+    while IFS=$'\t' read -r id prev; do
+      ((first)) || printf ','; first=0
+      printf '{"id":%s,"preview":%s}' "$id" "$(jstr "$prev")"
+    done <<<"$out"
+    printf ']\n'
+  else
+    local i=0 id prev
+    while IFS=$'\t' read -r id prev; do
+      [[ -n $id ]] || continue; ((i++))
+      printf '%s%4d%s  %s%-6s%s %s\n' "$C_ACC" "$i" "$C_0" "$C_D" "$id" "$C_0" "$prev"
+    done <<<"$out"
+  fi
+}
+
+cmd_get() {
+  need cliphist
+  local idx=${1:-1}; [[ $idx =~ ^[0-9]+$ ]] || die "get: INDEX must be a number"
+  local line; line=$(nth_line "$idx"); [[ -n $line ]] || die "no entry $idx"
+  printf '%s' "$line" | cliphist decode
+}
+
+cmd_copy() {
+  need wl-copy
+  if (($#)); then printf '%s' "$*" | wl-copy; else wl-copy; fi
+}
+
+cmd_paste() {
+  need wl-paste
+  timeout "$READ_TIMEOUT" wl-paste -n; local rc=$?
+  ((rc == 124)) && die "clipboard source did not answer within ${READ_TIMEOUT}s"
+  return $rc
+}
+
+cmd_del() {
+  need cliphist
+  local sel; sel=$(fuzzel_pick delete) || exit 0
+  [[ -n $sel ]] || exit 0
+  printf '%s\n' "$sel" | cliphist delete && ok "deleted"
+}
+
+cmd_clear() {
+  need cliphist
+  if [[ ${1-} != -y ]]; then
+    read -r -p "Wipe the whole clipboard history? [y/N] " a; [[ $a == [yY]* ]] || exit 0
+  fi
+  cliphist wipe && ok "history wiped"
+}
+
+cmd_status() {
+  local json=0; [[ ${1-} == --json ]] && json=1
+  local u st states=() types count
+  for u in "${UNITS[@]}"; do st=$(systemctl --user is-active "$u" 2>/dev/null); states+=("$st"); done
+  types=$(timeout "$READ_TIMEOUT" wl-paste -l 2>/dev/null | sort -u | paste -sd, -)
+  count=$(cliphist list 2>/dev/null | wc -l)
+  local conf; conf=$(conflicts_running | paste -sd, -)
+  if ((json)); then
+    printf '{"text_watcher":"%s","image_watcher":"%s","offer":%s,"history":%d,"conflicts":%s}\n' \
+      "${states[0]}" "${states[1]}" "$(jstr "$types")" "$count" "$(jstr "$conf")"
+    return
+  fi
+  local i c
+  for i in "${!UNITS[@]}"; do
+    [[ ${states[$i]} == active ]] && c=$C_OK || c=$C_ERR
+    printf '  %s%-26s%s %s%s%s\n' "$C_SIL" "${UNITS[$i]}" "$C_0" "$c" "${states[$i]}" "$C_0"
+  done
+  printf '  %s%-26s%s %s\n' "$C_SIL" "current offer" "$C_0" "${types:-<empty>}"
+  printf '  %s%-26s%s %s\n' "$C_SIL" "history entries" "$C_0" "$count"
+  if [[ -n $conf ]]; then printf '  %s%-26s%s %s%s%s\n' "$C_SIL" "conflicting daemons" "$C_0" "$C_ERR" "$conf" "$C_0"
+  else printf '  %s%-26s%s %snone%s\n' "$C_SIL" "conflicting daemons" "$C_0" "$C_OK" "$C_0"; fi
+}
+
+cmd_doctor() {
+  local fix=0 bad=0 p u; [[ ${1-} == --fix ]] && fix=1
+  for p in $(conflicts_running); do
+    bad=1; warn "$p is running — it reads or re-owns the selection and can stall pastes"
+    ((fix)) && { [[ $p == copyq ]] && copyq exit >/dev/null 2>&1; pkill -x "$p"; ok "stopped $p"; }
+  done
+  local n; n=$(pgrep -fc 'wl-paste .*--watch')
+  ((n > ${#UNITS[@]})) && { bad=1; warn "$n wl-paste watchers running (expected ${#UNITS[@]}) — duplicates"; }
+  for u in "${UNITS[@]}"; do
+    if ! systemctl --user is-active -q "$u"; then
+      bad=1; warn "$u is not running"
+      ((fix)) && systemctl --user enable --now "$u" && ok "started $u"
+    fi
+  done
+  if command -v hyprctl >/dev/null && command -v jq >/dev/null; then
+    local xw; xw=$(hyprctl clients -j 2>/dev/null | jq -r '[.[] | select(.xwayland) | .class] | unique | join(", ")')
+    [[ -n $xw ]] && warn "XWayland apps (copying from them goes through Hyprland's X11 bridge, which can stall pastes): $xw"
+  fi
+  if timeout "$READ_TIMEOUT" wl-paste -l >/dev/null 2>&1 || [[ $? -ne 124 ]]; then ok "clipboard source answers"
+  else bad=1; warn "clipboard source does not answer (timeout ${READ_TIMEOUT}s) — copy again from the source app"; fi
+  ((bad)) || ok "clipboard stack is clean"
+  ((bad && !fix)) && echo "run ${C_ACC}clip doctor --fix${C_0} to repair"
+  return 0
+}
+
+cmd_svc() { systemctl --user "$1" "${UNITS[@]}" && ok "$1: ${UNITS[*]}"; }
+
+cmd_completion() {
+  local cmds="pick list get copy paste del clear status doctor start stop restart completion"
+  case ${1-} in
+    zsh) cat <<'EOF'
+#compdef clip
+_clip() {
+  local -a cmds
+  cmds=(
+    'pick:pick a history entry with fuzzel'
+    'list:list history'
+    'get:print entry by index'
+    'copy:copy text or stdin'
+    'paste:print the clipboard (with timeout)'
+    'del:pick entries to delete'
+    'clear:wipe history'
+    'status:watcher state and history size'
+    'doctor:detect conflicting clipboard daemons'
+    'start:start watchers' 'stop:stop watchers' 'restart:restart watchers'
+    'completion:print shell completion'
+  )
+  _arguments -C '(-h --help)'{-h,--help}'[help]' '(-V --version)'{-V,--version}'[version]' \
+    '--no-color[disable colors]' '1: :->cmd' '*:: :->args'
+  case $state in
+    cmd) _describe 'command' cmds ;;
+    args) case $words[1] in
+      list) _arguments '-n[limit]:count' '--json[JSON output]' ;;
+      status) _arguments '--json[JSON output]' ;;
+      doctor) _arguments '--fix[stop conflicts and start watchers]' ;;
+      clear) _arguments '-y[do not ask]' ;;
+      completion) _values 'shell' zsh bash fish ;;
+    esac ;;
+  esac
+}
+_clip "$@"
+EOF
+    ;;
+    bash) cat <<EOF
+_clip() {
+  local cur=\${COMP_WORDS[COMP_CWORD]} prev=\${COMP_WORDS[1]-}
+  if (( COMP_CWORD == 1 )); then COMPREPLY=(\$(compgen -W "$cmds -h --help -V --version --no-color" -- "\$cur")); return; fi
+  case \$prev in
+    list) COMPREPLY=(\$(compgen -W "-n --json" -- "\$cur")) ;;
+    status) COMPREPLY=(\$(compgen -W "--json" -- "\$cur")) ;;
+    doctor) COMPREPLY=(\$(compgen -W "--fix" -- "\$cur")) ;;
+    clear) COMPREPLY=(\$(compgen -W "-y" -- "\$cur")) ;;
+    completion) COMPREPLY=(\$(compgen -W "zsh bash fish" -- "\$cur")) ;;
+  esac
+}
+complete -F _clip clip
+EOF
+    ;;
+    fish) cat <<EOF
+complete -c clip -f
+complete -c clip -n __fish_use_subcommand -a "$cmds"
+complete -c clip -s h -l help -d help
+complete -c clip -s V -l version -d version
+complete -c clip -l no-color -d "disable colors"
+complete -c clip -n "__fish_seen_subcommand_from list" -s n -d limit
+complete -c clip -n "__fish_seen_subcommand_from list status" -l json -d "JSON output"
+complete -c clip -n "__fish_seen_subcommand_from doctor" -l fix -d "repair"
+complete -c clip -n "__fish_seen_subcommand_from clear" -s y -d "do not ask"
+complete -c clip -n "__fish_seen_subcommand_from completion" -a "zsh bash fish"
+EOF
+    ;;
+    *) die "completion: choose zsh, bash or fish" ;;
+  esac
+}
+
+# ── dispatch ──────────────────────────────────────────────────────────────────
+cmd=${1-}; (($#)) && shift
+for a in "$@"; do [[ $a == -h || $a == --help ]] && { help_cmd "$cmd"; exit 0; }; done
+case $cmd in
+  ''|-h|--help|help) help_main ;;
+  -V|--version) echo "clip $VERSION" ;;
+  pick) cmd_pick ;;
+  list|ls) cmd_list "$@" ;;
+  get) cmd_get "$@" ;;
+  copy) cmd_copy "$@" ;;
+  paste) cmd_paste ;;
+  del|delete|rm) cmd_del ;;
+  clear|wipe) cmd_clear "$@" ;;
+  status) cmd_status "$@" ;;
+  doctor) cmd_doctor "$@" ;;
+  start|stop|restart) cmd_svc "$cmd" ;;
+  completion) cmd_completion "$@" ;;
+  *) die "unknown command '$cmd' (see clip --help)" ;;
+esac

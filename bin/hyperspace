@@ -1,0 +1,725 @@
+#!/usr/bin/env bash
+# hyperspace - manage the Hyperspace Hyprland environment (configs + tools).
+# MIT License, Szmelc.INC
+set -euo pipefail
+
+VERSION="0.1.0"
+PROG="hyperspace"
+
+# ---------------------------------------------------------------------------
+# Modules: name|source path (relative to root)|base (cfg|bin|wall)|target name|description
+# ---------------------------------------------------------------------------
+MODULES=(
+  "hypr|config/hypr|cfg|hypr|Hyprland (Lua config), hyprlock, hyprpaper, scripts"
+  "waybar|config/waybar|cfg|waybar|Status bar, styles and helper scripts"
+  "dunst|config/dunst|cfg|dunst|Notification daemon"
+  "rofi|config/rofi|cfg|rofi|Launcher, themes, power/wifi/bluetooth menus"
+  "wlogout|config/wlogout|cfg|wlogout|Logout / power menu"
+  "fuzzel|config/fuzzel|cfg|fuzzel|Fuzzy launcher (used by clip)"
+  "clip|bin/clip|bin|clip|Clipboard history picker (cliphist + fuzzel)"
+  "wallpapers|assets/wallpapers|wall|.|Wallpapers referenced by hyprpaper"
+)
+
+# Programs the environment calls (binary|used by)
+DEPS=(
+  "Hyprland|hypr" "hyprctl|hypr" "hyprpaper|hypr" "hyprlock|hypr" "waybar|waybar"
+  "dunst|dunst" "dunstctl|dunst" "rofi|rofi" "wlogout|wlogout" "fuzzel|fuzzel"
+  "cliphist|clip" "wl-copy|clip" "grim|hypr" "slurp|hypr" "playerctl|hypr,waybar"
+  "wpctl|hypr" "brightnessctl|hypr" "jq|hypr" "notify-send|hypr" "ocr|hypr"
+  "kitty|hypr" "thunar|hypr" "thorium|hypr" "featherpad|hypr"
+)
+
+# ---------------------------------------------------------------------------
+# Defaults (overridden by the config file, then by flags)
+# ---------------------------------------------------------------------------
+OPT_COLOR=auto
+OPT_JSON=0
+OPT_DRY=0
+OPT_QUIET=0
+OPT_MODE=copy
+OPT_BACKUP=1
+OPT_YES=0
+OPT_ROOT=""
+OPT_TARGET=""
+OPT_HOME=""
+CONFIG_FILE=""
+C_ERR="" C_WARN="" C_RST=""
+
+die()  { printf '%s%s:%s %s\n' "$C_ERR" "$PROG" "$C_RST" "$*" >&2; exit 1; }
+warn() { printf '%swarn:%s %s\n' "$C_WARN" "$C_RST" "$*" >&2; }
+info() { [ "$OPT_QUIET" = 1 ] || printf '%s\n' "$*"; }
+
+setup_colors() {
+  local on=0
+  case "$OPT_COLOR" in
+    always) on=1 ;;
+    never) on=0 ;;
+    *) [ -t 1 ] && [ -z "${NO_COLOR:-}" ] && [ "${TERM:-}" != dumb ] && on=1 ;;
+  esac
+  if [ "$on" = 1 ]; then
+    C_ACC=$'\e[1;38;2;31;138;138m'   # dirty cyan, lifted for dark terminals
+    C_ERR=$'\e[1;38;2;184;58;58m'    # dark red, lifted
+    C_WARN=$'\e[38;2;184;58;58m'
+    C_DIM=$'\e[38;2;192;192;192m'    # silver
+    C_OK=$'\e[30;48;2;127;255;212m'  # aquamarine badge, black text
+    C_BADGE=$'\e[97;48;2;16;92;92m'  # cyan fill, white text
+    C_BAD=$'\e[97;48;2;117;15;15m'   # red fill, white text
+    C_B=$'\e[1m' C_RST=$'\e[0m'
+  else
+    C_ACC="" C_ERR="" C_WARN="" C_DIM="" C_OK="" C_BADGE="" C_BAD="" C_B="" C_RST=""
+  fi
+}
+
+json_str() {
+  local s=$1
+  s=${s//\\/\\\\}; s=${s//\"/\\\"}; s=${s//$'\n'/\\n}; s=${s//$'\t'/\\t}; s=${s//$'\r'/\\r}
+  printf '"%s"' "$s"
+}
+
+# ---------------------------------------------------------------------------
+# Config file: plain "key = value" lines, never sourced
+# ---------------------------------------------------------------------------
+load_config() {
+  local f=${CONFIG_FILE:-${XDG_CONFIG_HOME:-$HOME/.config}/hyperspace/config}
+  if [ ! -f "$f" ]; then
+    [ -n "$CONFIG_FILE" ] && die "config file not found: $f"
+    return 0
+  fi
+  local line key val
+  while IFS= read -r line || [ -n "$line" ]; do
+    line=${line%%#*}
+    [[ $line == *=* ]] || continue
+    key=$(printf '%s' "${line%%=*}" | tr -d '[:space:]')
+    val=$(printf '%s' "${line#*=}" | sed -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//' -e 's/^"\(.*\)"$/\1/')
+    case "$key" in
+      root) OPT_ROOT=${val/#\~/$HOME} ;;
+      target) OPT_TARGET=${val/#\~/$HOME} ;;
+      mode) OPT_MODE=$val ;;
+      backup) case "$val" in true|yes|1|on) OPT_BACKUP=1 ;; *) OPT_BACKUP=0 ;; esac ;;
+      color) OPT_COLOR=$val ;;
+      *) warn "unknown config key '$key' in $f" ;;
+    esac
+  done < "$f"
+}
+
+resolve_paths() {
+  local home=${OPT_HOME:-$HOME} self dir
+  self=$(readlink -f "${BASH_SOURCE[0]}")
+  dir=$(dirname "$self")
+  if [ -n "$OPT_ROOT" ]; then ROOT=$OPT_ROOT
+  elif [ -n "${HYPERSPACE_ROOT:-}" ]; then ROOT=$HYPERSPACE_ROOT
+  elif [ -d "$dir/../config/hypr" ]; then ROOT=$(cd "$dir/.." && pwd)
+  elif [ -d /usr/share/hyperspace/config ]; then ROOT=/usr/share/hyperspace
+  else die "cannot locate the Hyperspace tree; set --root or HYPERSPACE_ROOT"
+  fi
+  [ -d "$ROOT/config" ] || die "not a Hyperspace tree: $ROOT"
+  if [ -n "$OPT_HOME" ]; then
+    BASE_CFG=${OPT_TARGET:-$home/.config}
+    STATE=$home/.local/state/hyperspace
+  else
+    BASE_CFG=${OPT_TARGET:-${XDG_CONFIG_HOME:-$home/.config}}
+    STATE=${XDG_STATE_HOME:-$home/.local/state}/hyperspace
+  fi
+  BASE_BIN=$home/.local/bin
+  BASE_WALL=$home/Pictures/Wallpapers
+  case "$OPT_MODE" in copy|link) ;; *) die "invalid mode '$OPT_MODE' (copy|link)" ;; esac
+}
+
+# mod_get NAME -> sets M_NAME M_SRC M_BASE M_DST M_DESC
+mod_get() {
+  local m
+  for m in "${MODULES[@]}"; do
+    IFS='|' read -r M_NAME M_SRC M_BASE M_DST M_DESC <<<"$m"
+    [ "$M_NAME" = "$1" ] || continue
+    case "$M_BASE" in
+      cfg) M_DST=$BASE_CFG/$M_DST ;;
+      bin) M_DST=$BASE_BIN/$M_DST ;;
+      wall) M_DST=$BASE_WALL ;;
+    esac
+    return 0
+  done
+  die "unknown module '$1' (see '$PROG list')"
+}
+
+mod_names() { local m; for m in "${MODULES[@]}"; do printf '%s\n' "${m%%|*}"; done; }
+
+# select_mods ARGS... -> SEL array (all modules when empty)
+select_mods() {
+  SEL=()
+  if [ $# -eq 0 ]; then mapfile -t SEL < <(mod_names); return; fi
+  local a
+  for a in "$@"; do mod_get "$a"; SEL+=("$a"); done
+}
+
+# mod_files -> file list of the current module, relative to its source ("." for single files)
+mod_files() {
+  local src=$ROOT/$M_SRC
+  if [ -f "$src" ]; then printf '.\n'
+  elif [ -d "$src" ]; then (cd "$src" && find . -type f ! -name '*~' | sed 's|^\./||' | LC_ALL=C sort)
+  fi
+}
+
+pair() { # rel -> SRC_F DST_F
+  if [ "$1" = . ]; then SRC_F=$ROOT/$M_SRC; DST_F=$M_DST
+  else SRC_F=$ROOT/$M_SRC/$1; DST_F=$M_DST/$1; fi
+}
+
+file_state() { # -> ok|modified|missing|linked
+  if [ -L "$DST_F" ] && [ "$(readlink -f "$DST_F")" = "$(readlink -f "$SRC_F")" ]; then echo linked
+  elif [ ! -e "$DST_F" ]; then echo missing
+  elif cmp -s "$SRC_F" "$DST_F"; then echo ok
+  else echo modified; fi
+}
+
+run() { if [ "$OPT_DRY" = 1 ]; then info "  ${C_DIM}would:${C_RST} $*"; else "$@"; fi; }
+tilde() { printf '%s' "${1/#$HOME/\~}"; }
+
+# ---------------------------------------------------------------------------
+# Help
+# ---------------------------------------------------------------------------
+h_head() { printf '%s HYPERSPACE %s %sv%s — all-in-one Hyprland environment%s\n\n' "$C_BADGE" "$C_RST" "$C_DIM" "$VERSION" "$C_RST"; }
+h_sec()  { printf '%s%s%s\n' "$C_ACC" "$1" "$C_RST"; }
+h_row()  { printf '  %s%-24s%s %s\n' "$C_B" "$1" "$C_RST" "$2"; }
+
+usage() {
+  h_head
+  h_sec "USAGE"; printf '  %s <command> [options] [modules...]\n\n' "$PROG"
+  h_sec "COMMANDS"
+  h_row "list" "List modules and where they install"
+  h_row "status [mods]" "Compare repo against live configs"
+  h_row "diff [mods]" "Show unified diff (repo → live)"
+  h_row "install [mods]" "Deploy repo configs (backs up what it replaces)"
+  h_row "sync [mods]" "Pull live configs back into the repo"
+  h_row "backup [mods]" "Snapshot live configs into the state dir"
+  h_row "backups" "List snapshots"
+  h_row "restore <id>" "Restore a snapshot"
+  h_row "doctor" "Check programs, Hyprland version, dead paths"
+  h_row "reload [mods]" "Reload running components"
+  h_row "completion <shell>" "Print completion script (bash|zsh|fish)"
+  h_row "version" "Print version"
+  h_row "help [command]" "Show help (per command too)"
+  echo
+  h_sec "OPTIONS"
+  h_row "-n, --dry-run" "Print actions, change nothing"
+  h_row "-j, --json" "JSON output (list, status, doctor, backups)"
+  h_row "-q, --quiet" "Less output"
+  h_row "-y, --yes" "Do not ask for confirmation"
+  h_row "    --link" "Install as symlinks into the repo"
+  h_row "    --copy" "Install as copies (default)"
+  h_row "    --no-backup" "Skip the backup before install/restore"
+  h_row "    --root DIR" "Hyperspace tree (default: autodetect)"
+  h_row "    --target DIR" "Config base dir (default: \$XDG_CONFIG_HOME)"
+  h_row "    --home DIR" "Treat DIR as \$HOME (sandbox / testing)"
+  h_row "-c, --config FILE" "Config file (default: ~/.config/hyperspace/config)"
+  h_row "    --no-color" "Disable colors (also: NO_COLOR=1)"
+  h_row "    --color WHEN" "auto|always|never"
+  h_row "-h, --help" "Show help"
+  h_row "-V, --version" "Print version"
+  echo
+  h_sec "MODULES"; printf '  %s\n\n' "$(mod_names | tr '\n' ' ')"
+  h_sec "CONFIG FILE"; printf '  %sroot, target, mode = copy|link, backup = true|false, color = auto|always|never%s\n' "$C_DIM" "$C_RST"
+}
+
+cmd_help() {
+  [ $# -eq 0 ] && { usage; return; }
+  h_head
+  case "$1" in
+    list) h_sec "list"; echo "  List modules, their source in the repo and install target. Supports --json." ;;
+    status) h_sec "status [mods]"; echo "  Per module: files in sync, modified, missing or linked. Supports --json."
+            echo "  Exit code 1 when anything differs." ;;
+    diff) h_sec "diff [mods]"; echo "  Unified diff from repo (---) to live (+++) for modified files." ;;
+    install) h_sec "install [mods] [--link|--copy] [--no-backup] [-n] [-y]"
+             echo "  Deploy repo files to their targets. Every file that would be replaced is"
+             echo "  saved first into a timestamped snapshot (see 'backups'). Asks for"
+             echo "  confirmation unless -y. --link makes symlinks into the repo instead." ;;
+    sync) h_sec "sync [mods] [-n]"; echo "  Copy live files back into the repo, for files the repo already tracks."
+          echo "  Untracked live files are listed, not added. Commit the result with git." ;;
+    backup) h_sec "backup [mods]"; echo "  Snapshot the live files of the modules into \$XDG_STATE_HOME/hyperspace/backups." ;;
+    backups) h_sec "backups"; echo "  List snapshots with id and file count. Supports --json." ;;
+    restore) h_sec "restore <id> [-n] [-y]"; echo "  Put a snapshot back in place. The current state is backed up first." ;;
+    doctor) h_sec "doctor"; echo "  Check programs, Hyprland >= 0.57 (Lua config) and paths referenced by"
+            echo "  configs that do not exist. Supports --json. Exit code 1 on problems." ;;
+    reload) h_sec "reload [mods]"; echo "  hypr: hyprctl reload; waybar: SIGUSR2; dunst: dunstctl reload." ;;
+    completion) h_sec "completion bash|zsh|fish"; echo "  Print the completion script for a shell." ;;
+    version|help) usage ;;
+    *) die "no help for '$1'" ;;
+  esac
+}
+
+# ---------------------------------------------------------------------------
+# Commands
+# ---------------------------------------------------------------------------
+cmd_list() {
+  local n i=0
+  if [ "$OPT_JSON" = 1 ]; then
+    printf '['
+    for n in $(mod_names); do
+      mod_get "$n"
+      [ $i -gt 0 ] && printf ','
+      i=1
+      printf '{"name":%s,"source":%s,"target":%s,"files":%s,"description":%s}' \
+        "$(json_str "$n")" "$(json_str "$ROOT/$M_SRC")" "$(json_str "$M_DST")" "$(mod_files | wc -l)" "$(json_str "$M_DESC")"
+    done
+    printf ']\n'
+    return
+  fi
+  printf '%s%-11s %5s  %-30s %s%s\n' "$C_ACC" MODULE FILES TARGET DESCRIPTION "$C_RST"
+  for n in $(mod_names); do
+    mod_get "$n"
+    printf '%s%-11s%s %5s  %-30s %s%s%s\n' "$C_B" "$n" "$C_RST" "$(mod_files | wc -l)" "$(tilde "$M_DST")" "$C_DIM" "$M_DESC" "$C_RST"
+  done
+}
+
+cmd_status() {
+  select_mods "$@"
+  local n rel st ok mod mis lnk dirty=0 i=0 j c
+  local -a changed
+  if [ "$OPT_JSON" = 1 ]; then printf '['
+  else printf '%s%-11s %4s %4s %4s %4s  %s%s\n' "$C_ACC" MODULE OK MOD MISS LINK STATE "$C_RST"; fi
+  for n in "${SEL[@]}"; do
+    mod_get "$n"
+    ok=0 mod=0 mis=0 lnk=0 changed=()
+    while IFS= read -r rel; do
+      pair "$rel"
+      st=$(file_state)
+      case $st in
+        ok) ok=$((ok+1)) ;;
+        linked) lnk=$((lnk+1)) ;;
+        missing) mis=$((mis+1)); changed+=("$rel:missing") ;;
+        modified) mod=$((mod+1)); changed+=("$rel:modified") ;;
+      esac
+    done < <(mod_files)
+    [ $((mod+mis)) -gt 0 ] && dirty=1
+    if [ "$OPT_JSON" = 1 ]; then
+      [ $i -gt 0 ] && printf ','
+      i=1 j=0
+      printf '{"name":%s,"ok":%d,"modified":%d,"missing":%d,"linked":%d,"changes":[' "$(json_str "$n")" $ok $mod $mis $lnk
+      for c in "${changed[@]}"; do
+        [ $j -gt 0 ] && printf ','
+        j=1
+        printf '{"file":%s,"state":%s}' "$(json_str "${c%:*}")" "$(json_str "${c##*:}")"
+      done
+      printf ']}'
+    else
+      local badge="${C_OK} in sync ${C_RST}"
+      [ $((mod+mis)) -gt 0 ] && badge="${C_BAD} drift ${C_RST}"
+      printf '%s%-11s%s %4d %4d %4d %4d  %s\n' "$C_B" "$n" "$C_RST" $ok $mod $mis $lnk "$badge"
+      if [ "$OPT_QUIET" != 1 ]; then
+        for c in "${changed[@]}"; do printf '  %s%-9s%s %s\n' "$C_WARN" "${c##*:}" "$C_RST" "${c%:*}"; done
+      fi
+    fi
+  done
+  [ "$OPT_JSON" = 1 ] && printf ']\n'
+  return $dirty
+}
+
+cmd_diff() {
+  select_mods "$@"
+  local n rel any=0
+  local -a dopt=()
+  [ -n "$C_RST" ] && dopt=(--color=always)
+  for n in "${SEL[@]}"; do
+    mod_get "$n"
+    while IFS= read -r rel; do
+      pair "$rel"
+      [ "$(file_state)" = modified ] || continue
+      any=1
+      diff -u "${dopt[@]}" --label "repo:$M_SRC/${rel#.}" --label "$(tilde "$DST_F")" "$SRC_F" "$DST_F" || true
+    done < <(mod_files)
+  done
+  [ $any = 1 ] || info "${C_OK} no differences ${C_RST}"
+}
+
+confirm() {
+  if [ "$OPT_YES" = 1 ] || [ "$OPT_DRY" = 1 ]; then return 0; fi
+  [ -t 0 ] || die "refusing to proceed without a terminal; pass -y"
+  local a
+  read -r -p "$1 [y/N] " a
+  [[ $a == [yY]* ]]
+}
+
+new_snapshot() {
+  local base k=1
+  base=$STATE/backups/$(date +%Y%m%d-%H%M%S)
+  SNAP=$base
+  while [ -e "$SNAP" ]; do SNAP=$base-$k; k=$((k+1)); done
+}
+
+# backup_file: copy DST_F into $SNAP, keeping its absolute path
+backup_file() {
+  [ -e "$DST_F" ] || [ -L "$DST_F" ] || return 0
+  run mkdir -p "$SNAP$(dirname "$DST_F")"
+  run cp -P --preserve=mode,timestamps "$DST_F" "$SNAP$DST_F"
+}
+
+cmd_install() {
+  select_mods "$@"
+  local n rel st t
+  local -a todo=()
+  for n in "${SEL[@]}"; do
+    mod_get "$n"
+    while IFS= read -r rel; do
+      pair "$rel"
+      st=$(file_state)
+      if [ "$OPT_MODE" = link ]; then [ "$st" = linked ] && continue
+      else [ "$st" = ok ] && continue; fi
+      todo+=("$n|$rel|$st")
+    done < <(mod_files)
+  done
+  if [ ${#todo[@]} -eq 0 ]; then info "${C_OK} nothing to install ${C_RST} everything already matches"; return 0; fi
+  info "${C_ACC}install${C_RST} ($OPT_MODE) → ${#todo[@]} file(s):"
+  for t in "${todo[@]}"; do
+    IFS='|' read -r n rel st <<<"$t"; mod_get "$n"; pair "$rel"
+    info "  ${C_DIM}$(printf '%-9s' "$st")${C_RST} $(tilde "$DST_F")"
+  done
+  confirm "Proceed?" || die "aborted"
+  new_snapshot
+  for t in "${todo[@]}"; do
+    IFS='|' read -r n rel st <<<"$t"; mod_get "$n"; pair "$rel"
+    [ "$OPT_BACKUP" = 1 ] && backup_file
+    run mkdir -p "$(dirname "$DST_F")"
+    if [ "$OPT_MODE" = link ]; then
+      run ln -sfn "$(readlink -f "$SRC_F")" "$DST_F"
+    else
+      if [ -L "$DST_F" ]; then run rm -f "$DST_F"; fi
+      run cp --preserve=mode,timestamps "$SRC_F" "$DST_F"
+    fi
+  done
+  [ "$OPT_DRY" = 1 ] && return 0
+  if [ "$OPT_BACKUP" = 1 ] && [ -d "$SNAP" ]; then info "${C_DIM}backup:${C_RST} $(basename "$SNAP")"; fi
+  info "${C_OK} done ${C_RST} run '$PROG reload' to apply"
+}
+
+cmd_sync() {
+  select_mods "$@"
+  local n rel copied=0 src new
+  [ -w "$ROOT" ] || die "repo tree $ROOT is not writable; use a git checkout (--root)"
+  for n in "${SEL[@]}"; do
+    mod_get "$n"
+    while IFS= read -r rel; do
+      pair "$rel"
+      [ "$(file_state)" = modified ] || continue
+      info "  ${C_ACC}sync${C_RST} $(tilde "$DST_F") → $M_SRC/${rel#.}"
+      run cp --preserve=mode,timestamps "$DST_F" "$SRC_F"
+      copied=$((copied+1))
+    done < <(mod_files)
+    src=$ROOT/$M_SRC
+    if [ "$M_BASE" = cfg ] && [ -d "$src" ] && [ -d "$M_DST" ]; then
+      while IFS= read -r new; do
+        [ -e "$src/$new" ] || info "  ${C_DIM}untracked:${C_RST} $(tilde "$M_DST")/$new"
+      done < <(cd "$M_DST" && find . -type f ! -name '*~' ! -name '*.bak*' ! -name '*.zip' ! -name 'nohup.out' \
+                 ! -name '*BACK*' ! -name '*.old' ! -name '*.pre-*' | sed 's|^\./||' | LC_ALL=C sort)
+    fi
+  done
+  if [ "$OPT_DRY" = 1 ]; then info "${C_OK} dry run ${C_RST} $copied file(s) would sync"
+  else info "${C_OK} synced ${C_RST} $copied file(s)"; fi
+}
+
+cmd_backup() {
+  select_mods "$@"
+  local n rel cnt=0
+  new_snapshot
+  for n in "${SEL[@]}"; do
+    mod_get "$n"
+    while IFS= read -r rel; do
+      pair "$rel"
+      [ -e "$DST_F" ] || continue
+      backup_file
+      cnt=$((cnt+1))
+    done < <(mod_files)
+  done
+  info "${C_OK} backup ${C_RST} $(basename "$SNAP") ($cnt files)"
+}
+
+cmd_backups() {
+  local d i=0 cnt
+  if [ "$OPT_JSON" = 1 ]; then printf '['
+  else printf '%s%-22s %6s  %s%s\n' "$C_ACC" ID FILES PATH "$C_RST"; fi
+  if [ -d "$STATE/backups" ]; then
+    for d in "$STATE"/backups/*/; do
+      [ -d "$d" ] || continue
+      d=${d%/}
+      cnt=$(find "$d" \( -type f -o -type l \) | wc -l)
+      if [ "$OPT_JSON" = 1 ]; then
+        [ $i -gt 0 ] && printf ','
+        i=1
+        printf '{"id":%s,"files":%d,"path":%s}' "$(json_str "$(basename "$d")")" "$cnt" "$(json_str "$d")"
+      else
+        printf '%s%-22s%s %6d  %s%s%s\n' "$C_B" "$(basename "$d")" "$C_RST" "$cnt" "$C_DIM" "$(tilde "$d")" "$C_RST"
+      fi
+    done
+  fi
+  [ "$OPT_JSON" = 1 ] && printf ']\n'
+  return 0
+}
+
+cmd_restore() {
+  [ $# -eq 1 ] || die "usage: $PROG restore <id>  (see '$PROG backups')"
+  [[ $1 != */* && $1 != .* ]] || die "invalid snapshot id '$1'"
+  local src=$STATE/backups/$1 f
+  local -a files
+  [ -d "$src" ] || die "no snapshot '$1'"
+  mapfile -t files < <(cd "$src" && find . \( -type f -o -type l \) | sed 's|^\.||' | LC_ALL=C sort)
+  info "${C_ACC}restore${C_RST} $1 → ${#files[@]} file(s):"
+  for f in "${files[@]}"; do info "  $(tilde "$f")"; done
+  confirm "Proceed?" || die "aborted"
+  new_snapshot
+  for f in "${files[@]}"; do
+    DST_F=$f
+    [ "$OPT_BACKUP" = 1 ] && backup_file
+    run mkdir -p "$(dirname "$f")"
+    run cp -P --preserve=mode,timestamps "$src$f" "$f"
+  done
+  info "${C_OK} restored ${C_RST} $1"
+}
+
+ver_ge() { [ "$(printf '%s\n%s\n' "$2" "$1" | sort -V | head -n1)" = "$2" ]; }
+
+cmd_doctor() {
+  local d bin by st miss=0 hv="" p f r i=0 hv_ok=false
+  local -a rows=() paths=()
+  for d in "${DEPS[@]}"; do
+    IFS='|' read -r bin by <<<"$d"
+    if command -v "$bin" >/dev/null 2>&1; then rows+=("$bin|$by|ok")
+    else rows+=("$bin|$by|missing"); miss=$((miss+1)); fi
+  done
+  if command -v hyprctl >/dev/null 2>&1; then
+    hv=$(hyprctl version 2>/dev/null | sed -n 's/^Hyprland \([0-9.]*\).*/\1/p' | head -n1 || true)
+  fi
+  if [ -n "$hv" ] && ver_ge "$hv" 0.57; then hv_ok=true; else miss=$((miss+1)); fi
+  # Absolute, ~ and $HOME paths referenced by the repo configs. Comment lines are
+  # skipped: a dead path in a comment is harmless.
+  # shellcheck disable=SC2016  # literal $HOME / ${XDG_CONFIG_HOME} patterns
+  while IFS= read -r p; do
+    f=${p/#\~/$HOME}
+    f=${f/#\$HOME/$HOME}
+    f=${f/#\$\{XDG_CONFIG_HOME:-\$HOME\/.config\}/$BASE_CFG}
+    if [ -e "$f" ]; then paths+=("$p|ok"); else paths+=("$p|missing"); miss=$((miss+1)); fi
+  done < <(grep -rhvE '^[[:space:]]*(#|//|--)' "$ROOT/config" 2>/dev/null \
+           | grep -oE '(\$\{XDG_CONFIG_HOME:-\$HOME/\.config\}|~|\$HOME|/home/[A-Za-z0-9_-]+)/[A-Za-z0-9._/-]+' \
+           | sed 's/[.,;:]*$//' | LC_ALL=C sort -u)
+  if [ "$OPT_JSON" = 1 ]; then
+    printf '{"root":%s,"hyprland":{"version":%s,"lua_config_supported":%s},"programs":[' \
+      "$(json_str "$ROOT")" "$(json_str "$hv")" "$hv_ok"
+    for r in "${rows[@]}"; do
+      IFS='|' read -r bin by st <<<"$r"
+      [ $i -gt 0 ] && printf ','
+      i=1
+      printf '{"name":%s,"used_by":%s,"state":%s}' "$(json_str "$bin")" "$(json_str "$by")" "$(json_str "$st")"
+    done
+    printf '],"paths":['
+    i=0
+    for r in "${paths[@]}"; do
+      [ $i -gt 0 ] && printf ','
+      i=1
+      printf '{"path":%s,"state":%s}' "$(json_str "${r%|*}")" "$(json_str "${r##*|}")"
+    done
+    printf '],"problems":%d}\n' "$miss"
+  else
+    h_sec "HYPRLAND"
+    if [ "$hv_ok" = true ]; then printf '  %s ok %s %s (Lua config supported)\n' "$C_OK" "$C_RST" "$hv"
+    else printf '  %s !! %s %s (hyprland.lua needs >= 0.57)\n' "$C_BAD" "$C_RST" "${hv:-not found}"; fi
+    h_sec "PROGRAMS"
+    for r in "${rows[@]}"; do
+      IFS='|' read -r bin by st <<<"$r"
+      if [ "$st" = ok ]; then printf '  %s ok %s %-15s %s%s%s\n' "$C_OK" "$C_RST" "$bin" "$C_DIM" "$by" "$C_RST"
+      else printf '  %s !! %s %-15s %s%s%s\n' "$C_BAD" "$C_RST" "$bin" "$C_DIM" "$by" "$C_RST"; fi
+    done
+    h_sec "PATHS REFERENCED BY CONFIGS"
+    for r in "${paths[@]}"; do
+      if [ "${r##*|}" = ok ]; then printf '  %s ok %s %s\n' "$C_OK" "$C_RST" "${r%|*}"
+      else printf '  %s !! %s %s %s(missing)%s\n' "$C_BAD" "$C_RST" "${r%|*}" "$C_WARN" "$C_RST"; fi
+    done
+    echo
+    if [ $miss -eq 0 ]; then printf '%s all good %s\n' "$C_OK" "$C_RST"
+    else printf '%s %d problem(s) %s\n' "$C_BAD" "$miss" "$C_RST"; fi
+  fi
+  [ $miss -eq 0 ]
+}
+
+cmd_reload() {
+  select_mods "$@"
+  local n
+  for n in "${SEL[@]}"; do
+    case $n in
+      hypr) if command -v hyprctl >/dev/null; then run hyprctl reload >/dev/null; info "  ${C_ACC}hypr${C_RST} reloaded"; fi ;;
+      waybar) if pgrep -x waybar >/dev/null; then run pkill -SIGUSR2 -x waybar; info "  ${C_ACC}waybar${C_RST} reloaded"; fi ;;
+      dunst) if pgrep -x dunst >/dev/null && command -v dunstctl >/dev/null; then run dunstctl reload; info "  ${C_ACC}dunst${C_RST} reloaded"; fi ;;
+    esac
+  done
+}
+
+cmd_completion() {
+  local cmds="list status diff install sync backup backups restore doctor reload completion version help"
+  local opts="--dry-run --json --quiet --yes --link --copy --no-backup --root --target --home --config --no-color --color --help --version"
+  local mods
+  mods=$(mod_names | tr '\n' ' ' | sed 's/ $//')
+  case "${1:-}" in
+    bash) cat <<EOF
+# bash completion for hyperspace
+_hyperspace() {
+  local cur=\${COMP_WORDS[COMP_CWORD]} prev=\${COMP_WORDS[COMP_CWORD-1]} cmd="" w skip=0
+  for w in "\${COMP_WORDS[@]:1:COMP_CWORD-1}"; do
+    if [ \$skip = 1 ]; then skip=0; continue; fi
+    case \$w in
+      --root|--target|--home|-c|--config|--color) skip=1 ;;
+      -*) ;;
+      *) cmd=\$w; break ;;
+    esac
+  done
+  case \$prev in
+    --root|--target|--home) mapfile -t COMPREPLY < <(compgen -d -- "\$cur"); return ;;
+    -c|--config) mapfile -t COMPREPLY < <(compgen -f -- "\$cur"); return ;;
+    --color) mapfile -t COMPREPLY < <(compgen -W "auto always never" -- "\$cur"); return ;;
+  esac
+  if [[ \$cur == -* ]]; then mapfile -t COMPREPLY < <(compgen -W "$opts" -- "\$cur"); return; fi
+  case \$cmd in
+    "") mapfile -t COMPREPLY < <(compgen -W "$cmds" -- "\$cur") ;;
+    status|diff|install|sync|backup|reload) mapfile -t COMPREPLY < <(compgen -W "$mods" -- "\$cur") ;;
+    restore) mapfile -t COMPREPLY < <(compgen -W "\$(hyperspace backups --json 2>/dev/null | grep -o '"id":"[^"]*"' | cut -d'"' -f4)" -- "\$cur") ;;
+    completion) mapfile -t COMPREPLY < <(compgen -W "bash zsh fish" -- "\$cur") ;;
+    help) mapfile -t COMPREPLY < <(compgen -W "$cmds" -- "\$cur") ;;
+  esac
+}
+complete -F _hyperspace hyperspace
+EOF
+    ;;
+    zsh) cat <<EOF
+#compdef hyperspace
+# zsh completion for hyperspace
+_hyperspace() {
+  local -a cmds mods
+  cmds=(
+    'list:list modules' 'status:compare repo against live configs' 'diff:show diff repo to live'
+    'install:deploy repo configs' 'sync:pull live configs into the repo' 'backup:snapshot live configs'
+    'backups:list snapshots' 'restore:restore a snapshot' 'doctor:check the environment'
+    'reload:reload running components' 'completion:print completion script' 'version:print version'
+    'help:show help'
+  )
+  mods=($mods)
+  _arguments -C \\
+    '(-n --dry-run)'{-n,--dry-run}'[print actions only]' \\
+    '(-j --json)'{-j,--json}'[JSON output]' \\
+    '(-q --quiet)'{-q,--quiet}'[less output]' \\
+    '(-y --yes)'{-y,--yes}'[no confirmation]' \\
+    '--link[install as symlinks]' '--copy[install as copies]' '--no-backup[skip backups]' \\
+    '--root[hyperspace tree]:dir:_files -/' '--target[config base dir]:dir:_files -/' \\
+    '--home[treat dir as HOME]:dir:_files -/' '(-c --config)'{-c,--config}'[config file]:file:_files' \\
+    '--no-color[disable colors]' '--color[color mode]:when:(auto always never)' \\
+    '(-h --help)'{-h,--help}'[show help]' '(-V --version)'{-V,--version}'[print version]' \\
+    '1:command:->cmd' '*::arg:->args'
+  case \$state in
+    cmd) _describe command cmds ;;
+    args)
+      case \$words[1] in
+        status|diff|install|sync|backup|reload) _values -w module \$mods ;;
+        restore) _values snapshot \${(f)"\$(hyperspace backups --json 2>/dev/null | grep -o '"id":"[^"]*"' | cut -d'"' -f4)"} ;;
+        completion) _values shell bash zsh fish ;;
+        help) _describe command cmds ;;
+      esac ;;
+  esac
+}
+_hyperspace "\$@"
+EOF
+    ;;
+    fish) cat <<EOF
+# fish completion for hyperspace
+complete -c hyperspace -f
+complete -c hyperspace -n __fish_use_subcommand -a list -d 'List modules'
+complete -c hyperspace -n __fish_use_subcommand -a status -d 'Compare repo against live configs'
+complete -c hyperspace -n __fish_use_subcommand -a diff -d 'Show diff repo to live'
+complete -c hyperspace -n __fish_use_subcommand -a install -d 'Deploy repo configs'
+complete -c hyperspace -n __fish_use_subcommand -a sync -d 'Pull live configs into the repo'
+complete -c hyperspace -n __fish_use_subcommand -a backup -d 'Snapshot live configs'
+complete -c hyperspace -n __fish_use_subcommand -a backups -d 'List snapshots'
+complete -c hyperspace -n __fish_use_subcommand -a restore -d 'Restore a snapshot'
+complete -c hyperspace -n __fish_use_subcommand -a doctor -d 'Check the environment'
+complete -c hyperspace -n __fish_use_subcommand -a reload -d 'Reload running components'
+complete -c hyperspace -n __fish_use_subcommand -a completion -d 'Print completion script'
+complete -c hyperspace -n __fish_use_subcommand -a version -d 'Print version'
+complete -c hyperspace -n __fish_use_subcommand -a help -d 'Show help'
+complete -c hyperspace -n '__fish_seen_subcommand_from status diff install sync backup reload' -a '$mods'
+complete -c hyperspace -n '__fish_seen_subcommand_from restore' -a '(hyperspace backups --json 2>/dev/null | string match -ar "\"id\":\"[^\"]*" | string replace -r ".*\"" "")'
+complete -c hyperspace -n '__fish_seen_subcommand_from completion' -a 'bash zsh fish'
+complete -c hyperspace -n '__fish_seen_subcommand_from help' -a '$cmds'
+complete -c hyperspace -s n -l dry-run -d 'Print actions only'
+complete -c hyperspace -s j -l json -d 'JSON output'
+complete -c hyperspace -s q -l quiet -d 'Less output'
+complete -c hyperspace -s y -l yes -d 'No confirmation'
+complete -c hyperspace -l link -d 'Install as symlinks'
+complete -c hyperspace -l copy -d 'Install as copies'
+complete -c hyperspace -l no-backup -d 'Skip backups'
+complete -c hyperspace -l no-color -d 'Disable colors'
+complete -c hyperspace -l color -x -a 'auto always never' -d 'Color mode'
+complete -c hyperspace -l root -r -a '(__fish_complete_directories)' -d 'Hyperspace tree'
+complete -c hyperspace -l target -r -a '(__fish_complete_directories)' -d 'Config base dir'
+complete -c hyperspace -l home -r -a '(__fish_complete_directories)' -d 'Treat dir as HOME'
+complete -c hyperspace -s c -l config -r -F -d 'Config file'
+complete -c hyperspace -s h -l help -d 'Show help'
+complete -c hyperspace -s V -l version -d 'Print version'
+EOF
+    ;;
+    *) die "usage: $PROG completion bash|zsh|fish" ;;
+  esac
+}
+
+# ---------------------------------------------------------------------------
+# Main
+# ---------------------------------------------------------------------------
+main() {
+  local cmd="" f_mode="" f_backup="" f_root="" f_target="" f_color=""
+  local -a args=()
+  while [ $# -gt 0 ]; do
+    case $1 in
+      -n|--dry-run) OPT_DRY=1 ;;
+      -j|--json) OPT_JSON=1 ;;
+      -q|--quiet) OPT_QUIET=1 ;;
+      -y|--yes) OPT_YES=1 ;;
+      --link) f_mode="link" ;;
+      --copy) f_mode="copy" ;;
+      --no-backup) f_backup=0 ;;
+      --root) f_root=${2:?--root needs a value}; shift ;;
+      --target) f_target=${2:?--target needs a value}; shift ;;
+      --home) OPT_HOME=${2:?--home needs a value}; shift ;;
+      -c|--config) CONFIG_FILE=${2:?--config needs a value}; shift ;;
+      --no-color) f_color=never ;;
+      --color) f_color=${2:?--color needs a value}; shift ;;
+      -h|--help) [ -z "$cmd" ] && cmd=help ;;
+      -V|--version) cmd=version ;;
+      --) shift; args+=("$@"); break ;;
+      -*) setup_colors; die "unknown option '$1' (see '$PROG help')" ;;
+      *) if [ -z "$cmd" ]; then cmd=$1; else args+=("$1"); fi ;;
+    esac
+    shift
+  done
+  load_config
+  # flags win over the config file; NO_COLOR and --json win over color=auto
+  OPT_MODE=${f_mode:-$OPT_MODE}
+  OPT_BACKUP=${f_backup:-$OPT_BACKUP}
+  OPT_ROOT=${f_root:-$OPT_ROOT}
+  OPT_TARGET=${f_target:-$OPT_TARGET}
+  if [ -n "$f_color" ]; then OPT_COLOR=$f_color
+  elif [ -n "${NO_COLOR:-}" ] || [ "$OPT_JSON" = 1 ]; then OPT_COLOR=never; fi
+  setup_colors
+  case ${cmd:-help} in
+    help) cmd_help "${args[@]}"; return ;;
+    version) echo "$PROG $VERSION"; return ;;
+  esac
+  resolve_paths
+  case $cmd in
+    list) cmd_list ;;
+    status) cmd_status "${args[@]}" ;;
+    diff) cmd_diff "${args[@]}" ;;
+    install) cmd_install "${args[@]}" ;;
+    sync) cmd_sync "${args[@]}" ;;
+    backup) cmd_backup "${args[@]}" ;;
+    backups) cmd_backups ;;
+    restore) cmd_restore "${args[@]}" ;;
+    doctor) cmd_doctor ;;
+    reload) cmd_reload "${args[@]}" ;;
+    completion) cmd_completion "${args[@]}" ;;
+    *) die "unknown command '$cmd' (see '$PROG help')" ;;
+  esac
+}
+
+main "$@"

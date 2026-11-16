@@ -1,0 +1,60 @@
+name: CI
+
+on:
+  push:
+    branches: [personal]
+  pull_request:
+
+jobs:
+  lint-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install shells
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq shellcheck zsh fish
+      - name: Lint
+        run: make lint
+      - name: Completion syntax
+        run: |
+          bash -n completions/hyperspace.bash
+          zsh -n completions/_hyperspace
+          fish -n completions/hyperspace.fish
+      - name: Smoke tests
+        run: make test
+
+  nix:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: cachix/install-nix-action@v30
+      - name: nix flake check
+        run: nix flake check --print-build-logs
+      - name: nix build
+        run: nix build --print-build-logs
+      - name: nix run
+        run: nix run . -- --no-color list
+
+  arch:
+    runs-on: ubuntu-latest
+    container: archlinux:latest
+    steps:
+      - name: Install build tools
+        run: pacman -Syu --noconfirm --needed base-devel git python
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: makepkg
+        run: |
+          useradd -m builder
+          cp -r "$GITHUB_WORKSPACE" /home/builder/src
+          chown -R builder:builder /home/builder/src
+          cd /home/builder/src
+          sudo -u builder git config --global --add safe.directory '*'
+          sudo -u builder sed -i 's|^source=.*|source=("hyperspace::git+file:///home/builder/src")|' PKGBUILD
+          sudo -u builder makepkg --printsrcinfo > /dev/null
+          sudo -u builder makepkg --noconfirm
+          pacman -U --noconfirm ./hyperspace-git-*.pkg.tar.zst
+          hyperspace --version
+          test -f /usr/share/zsh/site-functions/_hyperspace
+          test -f /usr/share/licenses/hyperspace/LICENSE
+          hyperspace --no-color list

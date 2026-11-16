@@ -1,0 +1,35 @@
+#compdef hyperspace
+# zsh completion for hyperspace
+_hyperspace() {
+  local -a cmds mods
+  cmds=(
+    'list:list modules' 'status:compare repo against live configs' 'diff:show diff repo to live'
+    'install:deploy repo configs' 'sync:pull live configs into the repo' 'backup:snapshot live configs'
+    'backups:list snapshots' 'restore:restore a snapshot' 'doctor:check the environment'
+    'reload:reload running components' 'completion:print completion script' 'version:print version'
+    'help:show help'
+  )
+  mods=(hypr waybar dunst rofi wlogout fuzzel clip wallpapers)
+  _arguments -C \
+    '(-n --dry-run)'{-n,--dry-run}'[print actions only]' \
+    '(-j --json)'{-j,--json}'[JSON output]' \
+    '(-q --quiet)'{-q,--quiet}'[less output]' \
+    '(-y --yes)'{-y,--yes}'[no confirmation]' \
+    '--link[install as symlinks]' '--copy[install as copies]' '--no-backup[skip backups]' \
+    '--root[hyperspace tree]:dir:_files -/' '--target[config base dir]:dir:_files -/' \
+    '--home[treat dir as HOME]:dir:_files -/' '(-c --config)'{-c,--config}'[config file]:file:_files' \
+    '--no-color[disable colors]' '--color[color mode]:when:(auto always never)' \
+    '(-h --help)'{-h,--help}'[show help]' '(-V --version)'{-V,--version}'[print version]' \
+    '1:command:->cmd' '*::arg:->args'
+  case $state in
+    cmd) _describe command cmds ;;
+    args)
+      case $words[1] in
+        status|diff|install|sync|backup|reload) _values -w module $mods ;;
+        restore) _values snapshot ${(f)"$(hyperspace backups --json 2>/dev/null | grep -o '"id":"[^"]*"' | cut -d'"' -f4)"} ;;
+        completion) _values shell bash zsh fish ;;
+        help) _describe command cmds ;;
+      esac ;;
+  esac
+}
+_hyperspace "$@"
