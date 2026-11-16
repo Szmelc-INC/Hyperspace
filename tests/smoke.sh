@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
+# shellcheck disable=SC2015  # "check && ok || fail" is intended
 # Smoke tests for the hyperspace CLI. Everything runs inside a throwaway $HOME.
 set -eu
-# shellcheck disable=SC2015  # "check && ok || fail" is intended
 
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
 HS="$ROOT/bin/hyperspace"

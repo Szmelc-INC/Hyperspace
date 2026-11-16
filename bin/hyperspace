@@ -487,8 +487,9 @@ cmd_doctor() {
     hv=$(hyprctl version 2>/dev/null | sed -n 's/^Hyprland \([0-9.]*\).*/\1/p' | head -n1 || true)
   fi
   if [ -n "$hv" ] && ver_ge "$hv" 0.57; then hv_ok=true; else miss=$((miss+1)); fi
-  # Absolute, ~ and $HOME paths referenced by the repo configs (comments included:
-  # a dead path in a comment is harmless, so those are skipped)
+  # Absolute, ~ and $HOME paths referenced by the repo configs. Comment lines are
+  # skipped: a dead path in a comment is harmless.
+  # shellcheck disable=SC2016  # literal $HOME / ${XDG_CONFIG_HOME} patterns
   while IFS= read -r p; do
     f=${p/#\~/$HOME}
     f=${f/#\$HOME/$HOME}
@@ -674,8 +675,8 @@ main() {
       -j|--json) OPT_JSON=1 ;;
       -q|--quiet) OPT_QUIET=1 ;;
       -y|--yes) OPT_YES=1 ;;
-      --link) f_mode=link ;;
-      --copy) f_mode=copy ;;
+      --link) f_mode="link" ;;
+      --copy) f_mode="copy" ;;
       --no-backup) f_backup=0 ;;
       --root) f_root=${2:?--root needs a value}; shift ;;
       --target) f_target=${2:?--target needs a value}; shift ;;
