@@ -1,0 +1,16 @@
+# ~/.config/hyperspace/config — plain "key = value", never sourced as shell.
+
+# Hyperspace tree (git checkout). Needed for `sync` when installed from a package.
+# root = ~/Projects/hyperspace
+
+# Base dir for config modules (default: $XDG_CONFIG_HOME or ~/.config)
+# target = ~/.config
+
+# copy | link  (link = symlinks into the repo, edits land in git directly)
+mode = copy
+
+# Snapshot every file before install/restore replaces it
+backup = true
+
+# auto | always | never
+color = auto
