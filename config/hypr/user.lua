@@ -1,0 +1,6 @@
+-- Free-form Lua for Hyprland, run after the Hyperspace data files.
+-- Anything the data files can't express goes here: submaps, event handlers,
+-- binds with function dispatchers, timers, custom layouts. Example:
+--
+-- hl.bind("SUPER + F", function() hl.dispatch(hl.dsp.window.fullscreen()) end)
+-- hl.on("config.reloaded", function() hl.exec_cmd("notify-send 'Hyprland reloaded'") end)

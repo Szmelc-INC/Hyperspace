@@ -4,7 +4,7 @@
 set -eu
 
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
-HS="$ROOT/bin/hyperspace"
+HS=${HS:-$ROOT/build/hyperspace}
 SBX=$(mktemp -d)
 trap 'rm -rf "$SBX"' EXIT
 export NO_COLOR=1 XDG_CONFIG_HOME="$SBX/.config" XDG_STATE_HOME="$SBX/.local/state"
