@@ -9,8 +9,32 @@
 # copy | link  (link = symlinks into the repo, edits land in git directly)
 mode = copy
 
-# Snapshot every file before install/restore replaces it
+# Snapshot every file before install/restore/apply/hypr edits replace it
 backup = true
+
+# Check every Hyprland change with `Hyprland --verify-config` before writing it
+verify = true
+
+# Run `hyprctl reload` after Hyprland changes
+autoreload = true
+
+# Editor for `edit`, E in the TUI (default: $VISUAL, $EDITOR, nano)
+# editor = nvim
+
+# Tab the TUI opens on: components packages binds settings displays startup
+# rules look profiles sessions
+# tui_tab = binds
 
 # auto | always | never
 color = auto
+
+# Palette (#rrggbb). Accent is a fill with white text; *_text are lifted
+# variants for text on dark backgrounds. Surfaces stay neutral grey.
+# color.accent      = #105c5c
+# color.accent_text = #1f8a8a
+# color.danger      = #750f0f
+# color.danger_text = #b83a3a
+# color.silver      = #c0c0c0
+# color.highlight   = #7fffd4
+# color.surface     = #131313
+# color.line        = #262626

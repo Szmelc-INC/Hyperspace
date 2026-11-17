@@ -6,3 +6,4 @@ result-*
 *.pkg.tar.*
 *~
 nohup.out
+/build/

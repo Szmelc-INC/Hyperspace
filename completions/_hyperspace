@@ -1,35 +1,156 @@
 #compdef hyperspace
-# zsh completion for hyperspace
+# zsh completion for hyperspace (generated: hyperspace completion zsh)
 _hyperspace() {
-  local -a cmds mods
+  local -a cmds
   cmds=(
-    'list:list modules' 'status:compare repo against live configs' 'diff:show diff repo to live'
-    'install:deploy repo configs' 'sync:pull live configs into the repo' 'backup:snapshot live configs'
-    'backups:list snapshots' 'restore:restore a snapshot' 'doctor:check the environment'
-    'reload:reload running components' 'completion:print completion script' 'version:print version'
-    'help:show help'
+    'list:List modules and where they install'
+    'status:Compare the source (repo or --from profile) with live configs'
+    'diff:Unified diff source → live'
+    'install:Deploy configs (snapshots what it replaces)'
+    'sync:Pull live edits back into the repo'
+    'edit:Open a modules main config in $EDITOR'
+    'reload:Reload running components'
+    'backup:Snapshot live configs'
+    'backups:List snapshots'
+    'restore:Restore a snapshot'
+    'doctor:Check programs, Hyprland version, config and dead paths'
+    'completion:Print a completion script'
+    'version:Print version'
+    'help:Show help (per command too)'
+    'bind:Key bindings  list, add, set, rm, toggle, run, move'
+    'set:Set a Hyprland option (general.gaps_in 4)'
+    'get:Show option values (all when no option)'
+    'unset:Remove an option (back to Hyprlands default)'
+    'options:List every hl.config option with its type and value'
+    'hypr:Monitors, env, vars, autostart, rules, curves, animations, devices …'
+    'tui:Open the interactive manager (default in a terminal)'
+    'profile:Save, switch and edit whole-environment profiles'
+    'prune:Delete old snapshots, keep the newest (default 20)'
+    'session:Save and relaunch the open windows of the desktop'
+    'pkg:Packages the environment needs  status, install, extras'
   )
-  mods=(hypr waybar dunst rofi wlogout fuzzel clip wallpapers)
   _arguments -C \
-    '(-n --dry-run)'{-n,--dry-run}'[print actions only]' \
-    '(-j --json)'{-j,--json}'[JSON output]' \
-    '(-q --quiet)'{-q,--quiet}'[less output]' \
-    '(-y --yes)'{-y,--yes}'[no confirmation]' \
-    '--link[install as symlinks]' '--copy[install as copies]' '--no-backup[skip backups]' \
-    '--root[hyperspace tree]:dir:_files -/' '--target[config base dir]:dir:_files -/' \
-    '--home[treat dir as HOME]:dir:_files -/' '(-c --config)'{-c,--config}'[config file]:file:_files' \
-    '--no-color[disable colors]' '--color[color mode]:when:(auto always never)' \
-    '(-h --help)'{-h,--help}'[show help]' '(-V --version)'{-V,--version}'[print version]' \
+    '(-n --dry-run)'{-n,--dry-run}'[Print actions, change nothing]' \
+    '(-j --json)'{-j,--json}'[JSON output where data is printed]' \
+    '(-q --quiet)'{-q,--quiet}'[Less output]' \
+    '(-y --yes)'{-y,--yes}'[Do not ask for confirmation]' \
+    '--link[Install as symlinks into the source]' \
+    '--copy[Install as copies (default)]' \
+    '--no-backup[Skip the snapshot before install/restore/apply]' \
+    '--from[Source for status/diff/install  repo or profile name]:src:{_hyperspace_dyn profiles}' \
+    '(-p --profile)'{-p,--profile}'[Edit hypr data of a profile instead of the live config]:name:{_hyperspace_dyn profiles}' \
+    '--repo[Edit hypr data in the repo tree instead of the live config]' \
+    '(-m --note)'{-m,--note}'[Note for profile/session/snapshot]:text: ' \
+    '(-d --desc)'{-d,--desc}'[Description for binds and other entries]:text: ' \
+    '(-o --opts)'{-o,--opts}'[Bind options, e.g. locked,repeating]:list: ' \
+    '--no-verify[Skip Hyprland --verify-config before writing]' \
+    '--no-reload[Do not reload Hyprland after changes]' \
+    '--root[Hyperspace tree (default  autodetect)]:dir:_files -/' \
+    '--target[Config base dir (default  $XDG_CONFIG_HOME)]:dir:_files -/' \
+    '--home[Treat DIR as $HOME (sandbox, never reloads)]:dir:_files -/' \
+    '(-c --config)'{-c,--config}'[Config file (default  ~/.config/hyperspace/config)]:file:_files' \
+    '--no-color[Disable colors (also  NO_COLOR=1)]' \
+    '--color[auto|always|never]:when:(auto always never)' \
+    '(-h --help)'{-h,--help}'[Show help (also per command)]' \
+    '(-V --version)'{-V,--version}'[Print version]' \
     '1:command:->cmd' '*::arg:->args'
   case $state in
     cmd) _describe command cmds ;;
     args)
       case $words[1] in
-        status|diff|install|sync|backup|reload) _values -w module $mods ;;
-        restore) _values snapshot ${(f)"$(hyperspace backups --json 2>/dev/null | grep -o '"id":"[^"]*"' | cut -d'"' -f4)"} ;;
-        completion) _values shell bash zsh fish ;;
-        help) _describe command cmds ;;
+        status) compadd -- 'hypr' 'waybar' 'dunst' 'rofi' 'wlogout' 'fuzzel' 'clip' 'wallpapers' ;;
+        diff) compadd -- 'hypr' 'waybar' 'dunst' 'rofi' 'wlogout' 'fuzzel' 'clip' 'wallpapers' ;;
+        install) compadd -- 'hypr' 'waybar' 'dunst' 'rofi' 'wlogout' 'fuzzel' 'clip' 'wallpapers' ;;
+        sync) compadd -- 'hypr' 'waybar' 'dunst' 'rofi' 'wlogout' 'fuzzel' 'clip' 'wallpapers' ;;
+        edit) compadd -- 'hypr' 'waybar' 'dunst' 'rofi' 'wlogout' 'fuzzel' 'clip' 'wallpapers' ;;
+        reload) compadd -- 'hypr' 'waybar' 'dunst' 'rofi' 'wlogout' 'fuzzel' 'clip' 'wallpapers' ;;
+        backup) compadd -- 'hypr' 'waybar' 'dunst' 'rofi' 'wlogout' 'fuzzel' 'clip' 'wallpapers' ;;
+        restore) local -a vals; vals=(${(f)"$(hyperspace __complete snapshots 2>/dev/null)"}); compadd -a vals ;;
+        completion) compadd -- 'bash' 'zsh' 'fish' ;;
+        help) compadd -- 'list' 'status' 'diff' 'install' 'sync' 'edit' 'reload' 'backup' 'backups' 'restore' 'doctor' 'completion' 'version' 'help' 'bind' 'set' 'get' 'unset' 'options' 'hypr' 'tui' 'profile' 'prune' 'session' 'pkg' ;;
+        bind)
+          if (( CURRENT == 2 )); then
+            local -a subs; subs=('list:List binds (--json)' 'show:Show one bind with its dispatcher call' 'add:Add a bind' 'set:Change fields (keys, dsp, arg, opts, desc)' 'rm:Remove a bind' 'toggle:Switch a bind on/off (skip = true)' 'run:Run the binds dispatcher now (hyprctl dispatch)' 'move:Reorder' 'conflicts:Keys bound more than once' 'dispatchers:List hl.dsp dispatchers' )
+            _describe action subs
+          else
+            case $words[2] in
+              show) local -a vals; vals=(${(f)"$(hyperspace __complete binds 2>/dev/null)"}); compadd -a vals ;;
+              add) local -a vals; vals=(${(f)"$(hyperspace __complete none 2>/dev/null)"}); compadd -a vals ;;
+              set) local -a vals; vals=(${(f)"$(hyperspace __complete binds 2>/dev/null)"}); compadd -a vals ;;
+              rm) local -a vals; vals=(${(f)"$(hyperspace __complete binds 2>/dev/null)"}); compadd -a vals ;;
+              toggle) local -a vals; vals=(${(f)"$(hyperspace __complete binds 2>/dev/null)"}); compadd -a vals ;;
+              run) local -a vals; vals=(${(f)"$(hyperspace __complete binds 2>/dev/null)"}); compadd -a vals ;;
+              move) local -a vals; vals=(${(f)"$(hyperspace __complete binds 2>/dev/null)"}); compadd -a vals ;;
+            esac
+          fi ;;
+        set) local -a vals; vals=(${(f)"$(hyperspace __complete options 2>/dev/null)"}); compadd -a vals ;;
+        get) local -a vals; vals=(${(f)"$(hyperspace __complete options 2>/dev/null)"}); compadd -a vals ;;
+        unset) local -a vals; vals=(${(f)"$(hyperspace __complete options 2>/dev/null)"}); compadd -a vals ;;
+        hypr)
+          if (( CURRENT == 2 )); then
+            local -a subs; subs=('list:Collections with counts, or the entries of one (--json)' 'show:Show one entry' 'add:Add an entry' 'set:Change fields of an entry' 'rm:Remove an entry' 'toggle:Switch an entry on/off' 'move:Reorder an entry' 'verify:Run Hyprland --verify-config on the config' 'fmt:Rewrite the data files in canonical form' 'files:Show where the data files are' 'upgrade:Update loader.lua to this version of hyperspace' 'cat:Print a data file as hyperspace would write it' )
+            _describe action subs
+          else
+            case $words[2] in
+              list) compadd -- 'binds' 'monitors' 'vars' 'env' 'autostart' 'curves' 'animations' 'devices' 'gestures' 'window-rules' 'workspace-rules' 'layer-rules' ;;
+              show) compadd -- 'binds' 'monitors' 'vars' 'env' 'autostart' 'curves' 'animations' 'devices' 'gestures' 'window-rules' 'workspace-rules' 'layer-rules' ;;
+              add) compadd -- 'binds' 'monitors' 'vars' 'env' 'autostart' 'curves' 'animations' 'devices' 'gestures' 'window-rules' 'workspace-rules' 'layer-rules' ;;
+              set) compadd -- 'binds' 'monitors' 'vars' 'env' 'autostart' 'curves' 'animations' 'devices' 'gestures' 'window-rules' 'workspace-rules' 'layer-rules' ;;
+              rm) compadd -- 'binds' 'monitors' 'vars' 'env' 'autostart' 'curves' 'animations' 'devices' 'gestures' 'window-rules' 'workspace-rules' 'layer-rules' ;;
+              toggle) compadd -- 'binds' 'monitors' 'vars' 'env' 'autostart' 'curves' 'animations' 'devices' 'gestures' 'window-rules' 'workspace-rules' 'layer-rules' ;;
+              move) compadd -- 'binds' 'monitors' 'vars' 'env' 'autostart' 'curves' 'animations' 'devices' 'gestures' 'window-rules' 'workspace-rules' 'layer-rules' ;;
+              cat) local -a vals; vals=(${(f)"$(hyperspace __complete none 2>/dev/null)"}); compadd -a vals ;;
+            esac
+          fi ;;
+        tui) compadd -- 'components' 'packages' 'binds' 'settings' 'displays' 'startup' 'rules' 'look' 'profiles' 'sessions' ;;
+        profile)
+          if (( CURRENT == 2 )); then
+            local -a subs; subs=('list:Profiles (--json)' 'save:Capture live configs (-m note, --from repo|profile <name>)' 'update:Re-capture live configs into an existing profile' 'apply:Install a profile over the live configs' 'switch:Save the active profile, then apply another' 'diff:Diff profile → live' 'status:Compare a profile with live per module' 'show:Details and files' 'current:Name of the active profile' 'note:Set the note' 'rename:Rename' 'copy:Duplicate' 'rm:Delete' 'export:Write <name>.tar.gz' 'import:Import an exported profile' )
+            _describe action subs
+          else
+            case $words[2] in
+              save) local -a vals; vals=(${(f)"$(hyperspace __complete none 2>/dev/null)"}); compadd -a vals ;;
+              update) local -a vals; vals=(${(f)"$(hyperspace __complete profiles 2>/dev/null)"}); compadd -a vals ;;
+              apply) local -a vals; vals=(${(f)"$(hyperspace __complete profiles 2>/dev/null)"}); compadd -a vals ;;
+              switch) local -a vals; vals=(${(f)"$(hyperspace __complete profiles 2>/dev/null)"}); compadd -a vals ;;
+              diff) local -a vals; vals=(${(f)"$(hyperspace __complete profiles 2>/dev/null)"}); compadd -a vals ;;
+              status) local -a vals; vals=(${(f)"$(hyperspace __complete profiles 2>/dev/null)"}); compadd -a vals ;;
+              show) local -a vals; vals=(${(f)"$(hyperspace __complete profiles 2>/dev/null)"}); compadd -a vals ;;
+              note) local -a vals; vals=(${(f)"$(hyperspace __complete profiles 2>/dev/null)"}); compadd -a vals ;;
+              rename) local -a vals; vals=(${(f)"$(hyperspace __complete profiles 2>/dev/null)"}); compadd -a vals ;;
+              copy) local -a vals; vals=(${(f)"$(hyperspace __complete profiles 2>/dev/null)"}); compadd -a vals ;;
+              rm) local -a vals; vals=(${(f)"$(hyperspace __complete profiles 2>/dev/null)"}); compadd -a vals ;;
+              export) local -a vals; vals=(${(f)"$(hyperspace __complete profiles 2>/dev/null)"}); compadd -a vals ;;
+              import) _files ;;
+            esac
+          fi ;;
+        session)
+          if (( CURRENT == 2 )); then
+            local -a subs; subs=('list:Saved sessions (--json)' 'save:Save the open windows (-m note; same name replaces)' 'show:Windows in a session and what restore would do' 'restore:Launch the sessions missing apps' 'rm:Delete a session' )
+            _describe action subs
+          else
+            case $words[2] in
+              save) local -a vals; vals=(${(f)"$(hyperspace __complete none 2>/dev/null)"}); compadd -a vals ;;
+              show) local -a vals; vals=(${(f)"$(hyperspace __complete sessions 2>/dev/null)"}); compadd -a vals ;;
+              restore) local -a vals; vals=(${(f)"$(hyperspace __complete sessions 2>/dev/null)"}); compadd -a vals ;;
+              rm) local -a vals; vals=(${(f)"$(hyperspace __complete sessions 2>/dev/null)"}); compadd -a vals ;;
+            esac
+          fi ;;
+        pkg)
+          if (( CURRENT == 2 )); then
+            local -a subs; subs=('list:Every package with its state (--json)' 'missing:Packages whose programs are missing' 'install:Install names, or every missing package' 'remove:Uninstall (pacman -Rns)' 'add:Track an extra package for this environment' 'forget:Stop tracking an extra package' 'info:pacman -Qi / -Si' )
+            _describe action subs
+          else
+            case $words[2] in
+              install) local -a vals; vals=(${(f)"$(hyperspace __complete packages 2>/dev/null)"}); compadd -a vals ;;
+              remove) local -a vals; vals=(${(f)"$(hyperspace __complete packages 2>/dev/null)"}); compadd -a vals ;;
+              add) local -a vals; vals=(${(f)"$(hyperspace __complete none 2>/dev/null)"}); compadd -a vals ;;
+              forget) local -a vals; vals=(${(f)"$(hyperspace __complete packages 2>/dev/null)"}); compadd -a vals ;;
+              info) local -a vals; vals=(${(f)"$(hyperspace __complete packages 2>/dev/null)"}); compadd -a vals ;;
+            esac
+          fi ;;
       esac ;;
   esac
 }
+_hyperspace_dyn() { local -a vals; vals=(${(f)"$(hyperspace __complete $1 2>/dev/null)"}); compadd -a vals }
 _hyperspace "$@"
