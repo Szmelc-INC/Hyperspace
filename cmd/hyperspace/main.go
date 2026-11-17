@@ -7,6 +7,7 @@ import (
 
 	"github.com/sernik77/hyperspace/internal/cli"
 	"github.com/sernik77/hyperspace/internal/core"
+	"github.com/sernik77/hyperspace/internal/tui"
 )
 
 var version = ""
@@ -15,5 +16,6 @@ func main() {
 	if version != "" {
 		core.Version = version
 	}
+	cli.TUI = tui.Run
 	os.Exit(cli.Main(os.Args[1:]))
 }

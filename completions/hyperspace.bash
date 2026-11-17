@@ -15,20 +15,13 @@ _hyperspace() {
       mapfile -t COMPREPLY < <(compgen -W "$words" -- "$cur"); return ;;
     -p|--profile) words=$(hyperspace __complete profiles 2>/dev/null)
       mapfile -t COMPREPLY < <(compgen -W "$words" -- "$cur"); return ;;
-    -m|--note) return
-      mapfile -t COMPREPLY < <(compgen -W "$words" -- "$cur"); return ;;
-    -d|--desc) return
-      mapfile -t COMPREPLY < <(compgen -W "$words" -- "$cur"); return ;;
-    -o|--opts) return
-      mapfile -t COMPREPLY < <(compgen -W "$words" -- "$cur"); return ;;
-    --root) mapfile -t COMPREPLY < <(compgen -d -- "$cur"); return
-      mapfile -t COMPREPLY < <(compgen -W "$words" -- "$cur"); return ;;
-    --target) mapfile -t COMPREPLY < <(compgen -d -- "$cur"); return
-      mapfile -t COMPREPLY < <(compgen -W "$words" -- "$cur"); return ;;
-    --home) mapfile -t COMPREPLY < <(compgen -d -- "$cur"); return
-      mapfile -t COMPREPLY < <(compgen -W "$words" -- "$cur"); return ;;
-    -c|--config) mapfile -t COMPREPLY < <(compgen -f -- "$cur"); return
-      mapfile -t COMPREPLY < <(compgen -W "$words" -- "$cur"); return ;;
+    -m|--note) return ;;
+    -d|--desc) return ;;
+    -o|--opts) return ;;
+    --root) mapfile -t COMPREPLY < <(compgen -d -- "$cur"); return ;;
+    --target) mapfile -t COMPREPLY < <(compgen -d -- "$cur"); return ;;
+    --home) mapfile -t COMPREPLY < <(compgen -d -- "$cur"); return ;;
+    -c|--config) mapfile -t COMPREPLY < <(compgen -f -- "$cur"); return ;;
     --color) words='auto
 always
 never'

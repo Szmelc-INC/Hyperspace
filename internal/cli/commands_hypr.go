@@ -63,28 +63,28 @@ func init() {
 	)
 }
 
-// hctx says which hypr dir commands edit.
-type hctx struct {
+// HyprCtx says which hypr dir commands edit.
+type HyprCtx struct {
 	Dir, Label, Profile string
 	Live                bool
 }
 
-func (c *Ctx) hyprCtx() (hctx, error) {
+func (c *Ctx) hyprCtx() (HyprCtx, error) {
 	if p := c.Get("profile"); p != "" {
 		src, err := c.Env.ProfileSource(p)
 		if err != nil {
-			return hctx{}, err
+			return HyprCtx{}, err
 		}
 		m, _ := core.GetModule("hypr")
-		return hctx{Dir: src.Path(m), Label: "profile " + p, Profile: p}, nil
+		return HyprCtx{Dir: src.Path(m), Label: "profile " + p, Profile: p}, nil
 	}
 	if c.Has("repo") {
-		return hctx{Dir: filepath.Join(c.Env.Root, "config", "hypr"), Label: "repo"}, nil
+		return HyprCtx{Dir: filepath.Join(c.Env.Root, "config", "hypr"), Label: "repo"}, nil
 	}
-	return hctx{Dir: c.Env.HyprDir(), Label: "live", Live: true}, nil
+	return HyprCtx{Dir: c.Env.HyprDir(), Label: "live", Live: true}, nil
 }
 
-func (c *Ctx) loadHypr() (*hypr.Config, hctx, error) {
+func (c *Ctx) loadHypr() (*hypr.Config, HyprCtx, error) {
 	h, err := c.hyprCtx()
 	if err != nil {
 		return nil, h, err
@@ -95,7 +95,7 @@ func (c *Ctx) loadHypr() (*hypr.Config, hctx, error) {
 
 // CommitHypr snapshots (live), verifies, writes, then reloads Hyprland or
 // touches the profile. Shared by the CLI and the TUI.
-func CommitHypr(env *core.Env, cfg *hypr.Config, h hctx, snap *core.Snapshot) (hypr.SaveResult, error) {
+func CommitHypr(env *core.Env, cfg *hypr.Config, h HyprCtx, snap *core.Snapshot) (hypr.SaveResult, error) {
 	files := cfg.Dirty()
 	if len(files) == 0 {
 		return hypr.SaveResult{}, nil
@@ -129,7 +129,7 @@ func CommitHypr(env *core.Env, cfg *hypr.Config, h hctx, snap *core.Snapshot) (h
 	return res, nil
 }
 
-func (c *Ctx) saveHypr(cfg *hypr.Config, h hctx, what string) error {
+func (c *Ctx) saveHypr(cfg *hypr.Config, h HyprCtx, what string) error {
 	snap := c.Env.NewSnapshot("hypr: "+what, "")
 	res, err := CommitHypr(c.Env, cfg, h, snap)
 	if err != nil {

@@ -1,16 +1,17 @@
 # Maintainer: SilverX (Szmelc.INC) <serainox@gmail.com>
 pkgname=hyperspace-git
 _pkgname=hyperspace
-pkgver=0.1.0
+pkgver=0.2.0
 pkgrel=1
-pkgdesc="All-in-one Hyprland environment: configs (hyprland, waybar, dunst, rofi, hyprpaper, hyprlock, wlogout, fuzzel) and tools"
-arch=('any')
+pkgdesc="All-in-one Hyprland environment: modular Lua config plus a TUI/CLI for binds, settings, profiles, snapshots, sessions and packages"
+arch=('x86_64' 'aarch64')
 url="https://github.com/sernik77/hyperspace"
 license=('MIT')
-depends=('bash' 'coreutils' 'diffutils' 'findutils' 'grep' 'sed')
-makedepends=('git' 'make')
+depends=('diffutils' 'tar' 'procps-ng')
+makedepends=('git' 'go' 'make')
+checkdepends=('python' 'lua')
 optdepends=(
-  'hyprland>=0.57: compositor (Lua config)'
+  'hyprland>=0.57: compositor (Lua config); also verifies every config change'
   'hyprpaper: wallpaper daemon'
   'hyprlock: lock screen'
   'waybar: status bar'
@@ -24,8 +25,10 @@ optdepends=(
   'slurp: region selection'
   'playerctl: media keys'
   'brightnessctl: brightness keys'
-  'jq: JSON in scripts'
+  'jq: JSON in bind scripts'
   'libnotify: notify-send'
+  'polkit: pkexec for installing packages from the TUI'
+  'paru: AUR packages (or yay)'
 )
 provides=("$_pkgname")
 conflicts=("$_pkgname")
@@ -34,13 +37,21 @@ sha256sums=('SKIP')
 
 pkgver() {
   cd "$_pkgname"
-  printf '%s.r%s.g%s' "$(sed -n 's/^VERSION="\(.*\)"/\1/p' bin/hyperspace)" \
+  printf '%s.r%s.g%s' "$(sed -n 's/^var Version = "\(.*\)"/\1/p' internal/core/env.go)" \
     "$(git rev-list --count HEAD)" "$(git rev-parse --short HEAD)"
+}
+
+build() {
+  cd "$_pkgname"
+  export CGO_ENABLED=0 GOFLAGS="-buildmode=pie -trimpath -mod=readonly -modcacherw"
+  make build
 }
 
 check() {
   cd "$_pkgname"
-  bash -n bin/hyperspace
+  export CGO_ENABLED=0 GOFLAGS="-mod=readonly -modcacherw"
+  go test ./...
+  make test-equiv
   tests/smoke.sh
 }
 

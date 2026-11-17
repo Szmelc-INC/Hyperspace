@@ -1,5 +1,5 @@
 {
-  description = "Hyperspace: all-in-one Hyprland environment configs and tools";
+  description = "Hyperspace: all-in-one Hyprland environment with a TUI/CLI manager";
 
   inputs.nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
 
@@ -7,40 +7,52 @@
     let
       systems = [ "x86_64-linux" "aarch64-linux" ];
       forAll = f: nixpkgs.lib.genAttrs systems (system: f nixpkgs.legacyPackages.${system});
+      version = builtins.head (builtins.match ''.*var Version = "([^"]+)".*''
+        (builtins.readFile ./internal/core/env.go));
     in
     {
       packages = forAll (pkgs: rec {
-        hyperspace = pkgs.stdenvNoCC.mkDerivation {
+        hyperspace = pkgs.buildGoModule {
           pname = "hyperspace";
-          version = "0.1.0";
+          inherit version;
           src = ./.;
-          nativeBuildInputs = [ pkgs.makeWrapper pkgs.installShellFiles ];
-          nativeCheckInputs = [ pkgs.python3 ];
-          doCheck = true;
-          dontBuild = true;
+          # Recompute after changing go.mod/go.sum: `make vendor-hash` (no nix needed).
+          vendorHash = "sha256-23DThOAM/yVVTpT4rnlbQHomxXGZO0o1mYkPh42F6ho=";
+          subPackages = [ "cmd/hyperspace" ];
+          env.CGO_ENABLED = 0;
+          ldflags = [ "-s" "-w" "-X main.version=${version}" ];
+
+          nativeBuildInputs = [ pkgs.installShellFiles pkgs.makeWrapper ];
+          nativeCheckInputs = [ pkgs.lua ];
           checkPhase = ''
-            patchShebangs bin tests
-            tests/smoke.sh
+            runHook preCheck
+            go test ./...
+            lua tests/hlmock.lua tests/legacy-hyprland.lua > legacy.calls
+            lua tests/hlmock.lua config/hypr/hyprland.lua > modular.calls
+            diff -u legacy.calls modular.calls
+            runHook postCheck
           '';
-          installPhase = ''
-            runHook preInstall
-            mkdir -p $out/share/hyperspace/bin $out/bin
-            cp -r config assets $out/share/hyperspace/
-            install -m755 bin/hyperspace bin/clip $out/share/hyperspace/bin/
-            patchShebangs $out/share/hyperspace/bin
-            makeWrapper $out/share/hyperspace/bin/hyperspace $out/bin/hyperspace \
-              --set-default HYPERSPACE_ROOT $out/share/hyperspace \
-              --prefix PATH : ${pkgs.lib.makeBinPath (with pkgs; [ coreutils diffutils findutils gnugrep gnused ])}
-            installShellCompletion --bash --name hyperspace completions/hyperspace.bash
-            installShellCompletion --zsh completions/_hyperspace
-            installShellCompletion --fish completions/hyperspace.fish
-            install -Dm644 README.md $out/share/doc/hyperspace/README.md
+
+          postInstall = ''
+            share=$out/share/hyperspace
+            mkdir -p $share/bin
+            cp -r config assets $share/
+            install -m755 bin/clip $share/bin/
+            patchShebangs $share/bin
+            wrapProgram $out/bin/hyperspace \
+              --set-default HYPERSPACE_ROOT $share \
+              --prefix PATH : ${pkgs.lib.makeBinPath (with pkgs; [ diffutils gnutar procps ])}
+            installShellCompletion --cmd hyperspace \
+              --bash <($out/bin/hyperspace completion bash) \
+              --zsh  <($out/bin/hyperspace completion zsh) \
+              --fish <($out/bin/hyperspace completion fish)
+            install -Dm644 README.md LLM.md -t $out/share/doc/hyperspace
             install -Dm644 examples/config $out/share/doc/hyperspace/config.example
-            install -Dm644 LICENSE $out/share/licenses/hyperspace/LICENSE
-            runHook postInstall
+            install -Dm644 LICENSE -t $out/share/licenses/hyperspace
           '';
+
           meta = with pkgs.lib; {
-            description = "All-in-one Hyprland environment: configs and tools";
+            description = "All-in-one Hyprland environment: modular Lua config with a TUI/CLI manager";
             homepage = "https://github.com/sernik77/hyperspace";
             license = licenses.mit;
             platforms = platforms.linux;
@@ -60,7 +72,7 @@
 
       devShells = forAll (pkgs: {
         default = pkgs.mkShell {
-          packages = with pkgs; [ bash shellcheck gnumake python3 fish zsh ];
+          packages = with pkgs; [ go gopls gotools shellcheck gnumake python3 lua fish zsh ];
         };
       });
     };

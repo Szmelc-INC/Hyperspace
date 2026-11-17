@@ -286,14 +286,14 @@ func pretty(b *strings.Builder, v *Value, indent, col int, force bool) {
 // Format renders a data file: header comment lines, then `return <v>`.
 func Format(header string, v *Value) string {
 	var b strings.Builder
-	for _, l := range strings.Split(strings.TrimRight(header, "\n"), "\n") {
-		if l == "" {
-			b.WriteString("--\n")
-		} else {
-			b.WriteString("-- " + l + "\n")
-		}
-	}
 	if header != "" {
+		for _, l := range strings.Split(strings.TrimRight(header, "\n"), "\n") {
+			if l == "" {
+				b.WriteString("--\n")
+			} else {
+				b.WriteString("-- " + l + "\n")
+			}
+		}
 		b.WriteString("\n")
 	}
 	b.WriteString("return ")

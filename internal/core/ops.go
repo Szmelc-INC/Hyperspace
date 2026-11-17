@@ -242,6 +242,9 @@ func (s *Snapshot) Add(e *Env, path string) error {
 		return nil
 	}
 	dst := s.dir + path
+	if _, err := os.Lstat(dst); err == nil {
+		return nil // keep the oldest copy: a snapshot holds the state before the first change
+	}
 	if err := os.MkdirAll(filepath.Dir(dst), 0o755); err != nil {
 		return err
 	}

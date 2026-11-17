@@ -54,7 +54,7 @@ var Collections = []*Collection{
 		{"arg", "Argument", `text, number or table: "kitty", 3, { workspace = 2 }`, FLua, false},
 		{"opts", "Options", "{ locked = true, repeating = true, release = true, mouse = true }", FLua, false},
 		fDesc,
-	}, Help: "Key bindings: hl.bind(keys, hl.dsp.<dispatcher>(arg), opts)."},
+	}, Help: "Key bindings: `hl.bind(keys, hl.dsp.<dispatcher>(arg), opts)`."},
 	{ID: "monitors", Title: "monitor", File: "monitors.lua", Key: []string{"output"}, Fields: []Field{
 		{"output", "Output", "DP-1, HDMI-A-1 … (hyprctl monitors); empty string = fallback rule", FText, true},
 		{"mode", "Mode", "1920x1080, 2560x1440@144, preferred, highres", FText, false},

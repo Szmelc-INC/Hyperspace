@@ -1,0 +1,57 @@
+# Hyperspace — notes for AI assistants
+
+One Go binary (`cmd/hyperspace`) manages a Hyprland desktop: config modules,
+a modular Hyprland 0.57+ Lua config, profiles, snapshots, window sessions and
+packages. TUI (bubbletea/lipgloss/glamour) and CLI share one engine.
+
+## Layout
+
+| Path | Role |
+|------|------|
+| `internal/core` | `Env` (paths, config file), `Modules`, file state, install/sync/diff (`Plan`/`Apply`), snapshots, profiles, packages, doctor |
+| `internal/luadata` | parser + deterministic writer for Lua literal data (`return { … }`); keeps key order and number spelling (`0xee031111`) |
+| `internal/hypr` | data-file model (`Config`, `Collections`, settings flattening), option catalog from `/usr/share/hypr/stubs/hl.meta.lua`, `Verify` (staged `Hyprland --verify-config`), hyprctl helpers |
+| `internal/hypr/assets/loader.lua` | embedded loader; must equal `config/hypr/hyperspace/loader.lua` (tests check) |
+| `internal/session` | capture `hyprctl clients -j` + `/proc/<pid>/cmdline`; restore via `hyprctl dispatch 'hl.dsp.exec_cmd(cmd, { workspace = "N silent" })'` |
+| `internal/cli` | command registry → help screens and bash/zsh/fish completions (`__complete <kind>` for dynamic values); `CommitHypr` is the one save path |
+| `internal/tui` | model (`tui.go`), rows per tab (`rows.go`), actions (`actions.go`), modals (`modal.go`), help/details markdown (`help.go`), palette-based styles (`styles.go`) |
+| `internal/ui` | Szmelc palette (`ui.P`, configurable via `color.*` keys) and CLI print helpers |
+| `config/`, `assets/`, `bin/clip` | the shipped configs (module sources) |
+| `tests/smoke.sh` | CLI tests in a `--home` sandbox (never reloads anything) |
+| `tests/hlmock.lua` | records `hl.*` calls; `make test-equiv` diffs legacy vs modular |
+
+## Invariants
+
+- Data files contain literals only. Anything dynamic belongs in `user.lua`.
+- Meta keys in entries: `skip` (loader ignores the entry), `desc` (note;
+  bind description). Native `enabled` fields (animations, rules) are not meta.
+- `$name` in data strings expands to `vars.lua` values, only for defined
+  names (`$(cmd)` and `$HOME` stay literal).
+- Every hypr write goes through `cli.CommitHypr`: snapshot (live only) →
+  `Config.Save(verify)` (staged copy + Hyprland check; nothing written on
+  failure) → `hyprctl reload` (live, not in `--home` sandbox) or profile touch.
+- A snapshot keeps the oldest copy of each file (`Snapshot.Add` skips files
+  already saved), so a TUI session snapshot holds the pre-session state.
+- `--home` = sandbox: `Env.Sandbox`, no reloads, no pkexec, no dispatch.
+- Never use sudo; package installs use `pkexec pacman` or paru/yay `--sudo pkexec`.
+- Colors: accent `#105c5c` as fill with white text, `#1f8a8a` for text,
+  danger `#750f0f`/`#b83a3a`, silver `#c0c0c0`, aquamarine `#7fffd4` sparingly,
+  neutral grey surfaces.
+
+## Adding things
+
+- **CLI command**: `register(&Command{…})` in an `init()`; `Subs` and `Comp`
+  feed completions. Run `make completions` (CI checks they are current).
+- **Collection** (new hypr list): add to `hypr.Collections`, teach
+  `loader.lua` to call the API, copy it to `config/hypr/hyperspace/`, map it to
+  a TUI tab in `tabCollections` and a `kindLabel`.
+- **TUI tab**: extend the `tab*` consts, `tabTitles`, `cli.TabNames`,
+  `loadTab`, `tabHelps`, footer keys and `paletteCmds`.
+- After changing `go.mod`: `make vendor-hash` (flake).
+
+## Tests
+
+`make test` = `go test ./...` (luadata round trip, hypr model, sessions,
+headless TUI driving keys against a sandbox) + `make test-equiv` + smoke.
+CI has no Hyprland: verification is skipped there, the stubs-based option
+catalog falls back to built-ins (`HYPERSPACE_STUBS=/nonexistent` reproduces it).

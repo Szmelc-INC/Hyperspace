@@ -25,8 +25,16 @@ type Option struct {
 	Desc string
 }
 
-// StubsPath is where Hyprland ships its Lua API definitions.
-var StubsPath = "/usr/share/hypr/stubs/hl.meta.lua"
+// StubsPath is where Hyprland ships its Lua API definitions
+// (HYPERSPACE_STUBS overrides it).
+var StubsPath = firstSet(os.Getenv("HYPERSPACE_STUBS"), "/usr/share/hypr/stubs/hl.meta.lua")
+
+func firstSet(a, b string) string {
+	if a != "" {
+		return a
+	}
+	return b
+}
 
 var catalog []Option
 var catalogLoaded bool

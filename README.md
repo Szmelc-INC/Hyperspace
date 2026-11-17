@@ -2,31 +2,26 @@
 
 [![CI](https://github.com/sernik77/hyperspace/actions/workflows/ci.yml/badge.svg)](https://github.com/sernik77/hyperspace/actions/workflows/ci.yml)
 ![Hyprland](https://img.shields.io/badge/Hyprland-0.57%2B%20(Lua)-105c5c)
-![Shell](https://img.shields.io/badge/shell-bash-105c5c)
+![Go](https://img.shields.io/badge/Go-TUI%20%2B%20CLI-105c5c)
 ![Arch](https://img.shields.io/badge/Arch-PKGBUILD-c0c0c0)
 ![Nix](https://img.shields.io/badge/Nix-flake-c0c0c0)
 [![License: MIT](https://img.shields.io/badge/license-MIT-7fffd4)](LICENSE)
 
-All-in-one Hyprland environment: the configs of a working desktop plus the
-tools around them, managed by one CLI, `hyperspace`.
+All-in-one Hyprland environment: the configs of a working desktop and one
+tool, `hyperspace`, to manage all of it — a **TUI** for everyday use and a
+**CLI** for scripts.
 
-The configs are a byte-identical snapshot of a live setup (Hyprland 0.57 with
-the Lua config format), so what is in `config/` is what actually runs.
-
-## What's inside
-
-| Module       | Source                | Installs to                 | Contents |
-|--------------|-----------------------|-----------------------------|----------|
-| `hypr`       | `config/hypr`         | `~/.config/hypr`            | `hyprland.lua`, `hyprlock.conf` + colors, `hyprpaper.conf`, `scripts/screenshotd` |
-| `waybar`     | `config/waybar`       | `~/.config/waybar`          | bar config, `style.css`, power menu, workspace scripts |
-| `dunst`      | `config/dunst`        | `~/.config/dunst`           | `dunstrc` |
-| `rofi`       | `config/rofi`         | `~/.config/rofi`            | launcher, 9 themes, power/wifi/bluetooth menus |
-| `wlogout`    | `config/wlogout`      | `~/.config/wlogout`         | layout and style |
-| `fuzzel`     | `config/fuzzel`       | `~/.config/fuzzel`          | config and theme (used by `clip`) |
-| `clip`       | `bin/clip`            | `~/.local/bin/clip`         | clipboard history picker (cliphist + fuzzel) |
-| `wallpapers` | `assets/wallpapers`   | `~/Pictures/Wallpapers`     | wallpaper used by hyprpaper |
-
-Autostart (from `hyprland.lua`): waybar, dunst, hyprpaper, polkit-gnome.
+- **Modular Hyprland config.** `hyprland.lua` is a tiny loader; binds,
+  options, monitors, env, autostart, rules and animations are plain Lua data
+  files that you, the TUI and the CLI all edit.
+- **Safe edits.** Every Hyprland change is checked by `Hyprland
+  --verify-config` in a staged copy first, snapshotted, written, then
+  Hyprland reloads. A rejected change writes nothing.
+- **Profiles.** Save the whole environment under a name, switch between
+  profiles, edit a profile without touching the desktop, export/import it.
+- **Snapshots, sessions, packages.** Automatic backups before anything is
+  replaced; save and relaunch the open windows; install missing programs
+  through `pkexec`.
 
 ## Install
 
@@ -36,95 +31,146 @@ git clone https://github.com/sernik77/hyperspace && cd hyperspace
 makepkg -si
 
 # Nix
-nix run github:sernik77/hyperspace -- doctor
+nix run github:sernik77/hyperspace
 nix profile install github:sernik77/hyperspace
 
-# From a checkout, no install
-./bin/hyperspace help
+# From a checkout
+make build && ./build/hyperspace
 ```
 
-## Usage
+Then deploy the configs (everything they replace is snapshotted):
 
 ```sh
-hyperspace doctor              # programs, Hyprland version, dead paths in configs
-hyperspace status              # repo vs live, per module
-hyperspace diff waybar         # what differs
-hyperspace install -n          # dry run
-hyperspace install             # deploy everything (backs up what it replaces)
-hyperspace install --link hypr # symlink into the repo, edits land in git
-hyperspace reload              # hyprctl reload, waybar SIGUSR2, dunstctl reload
-hyperspace sync                # pull live edits back into the repo
-hyperspace backups             # list snapshots
-hyperspace restore <id>        # roll back
+hyperspace install -n      # what would change
+hyperspace install         # deploy, then: hyperspace reload
 ```
 
-| Command | What it does |
-|---------|--------------|
-| `list` | Modules, file counts, targets (`--json`) |
-| `status [mods]` | In sync / modified / missing / linked per module (`--json`, exit 1 on drift) |
-| `diff [mods]` | Unified diff repo → live |
-| `install [mods]` | Copy (or `--link`) repo files to targets, snapshot first, asks unless `-y` |
-| `sync [mods]` | Copy live versions of tracked files into the repo, list untracked ones |
-| `backup [mods]` / `backups` / `restore <id>` | Snapshots in `~/.local/state/hyperspace/backups` |
-| `doctor` | Required programs, Hyprland ≥ 0.57, missing paths referenced by configs (`--json`) |
-| `reload [mods]` | Reload running components |
-| `completion bash\|zsh\|fish` | Shell completion script |
+## The TUI
 
-Options: `-n/--dry-run`, `-j/--json`, `-q/--quiet`, `-y/--yes`, `--link`, `--copy`,
-`--no-backup`, `--root DIR`, `--target DIR`, `--home DIR` (sandbox), `-c/--config FILE`,
-`--no-color` (or `NO_COLOR=1`), `--color auto|always|never`. `hyperspace help <command>`
-shows per-command help.
+`hyperspace` with no arguments opens it (`hyperspace tui binds` opens a tab).
 
-### Config file
+| Tab | What you manage |
+|-----|-----------------|
+| **1 Components** | hypr, waybar, dunst, rofi, wlogout, fuzzel, clip, wallpapers: repo vs live, install, sync, diff, reload |
+| **2 Packages** | programs the configs call, install (`pkexec pacman` / paru / yay), uninstall, extra packages |
+| **3 Binds** | key bindings: add, edit, on/off, reorder, run now, conflict detection |
+| **4 Settings** | `hl.config` options; `A` lists every option the installed Hyprland knows, with types |
+| **5 Displays** | monitors, input devices, touchpad gestures |
+| **6 Startup** | `$variables`, environment variables, autostart commands |
+| **7 Rules** | window, workspace and layer rules |
+| **8 Look** | bezier curves and animations |
+| **9 Profiles** | profiles (save, apply, switch, edit, diff, copy, export) and snapshots (restore) |
+| **0 Sessions** | saved window layouts, relaunch missing apps on their workspaces |
+
+Keys: `1`–`0` tabs · `j`/`k` move · `a` add · `e` edit · `space` on/off ·
+`d` delete · `J`/`K` reorder · `/` filter · `:` command palette · `F1` help
+for the tab (also inside dialogs) · `?` all keys · `L` back to the live
+config · `q` quit. Mouse wheel and clicks work.
+
+The badge in the top right says what the Hyprland tabs edit: **LIVE** (your
+desktop), **PROFILE name** (`e` on a profile) or **REPO** (`--repo`).
+
+## The CLI
+
+```sh
+hyperspace bind list                                   # every bind, variables expanded with --json
+hyperspace bind add '$mainMod + T' exec_cmd kitty --hold -d "Kitty" -o locked
+hyperspace bind toggle '$mainMod + T'                  # switch off without deleting
+hyperspace bind run '$mainMod + R'                     # run its action now
+hyperspace set general.gaps_in 6                       # verified by Hyprland, then reloaded
+hyperspace set general.col.active_border '{ colors = { "rgba(105c5cff)" }, angle = 45 }'
+hyperspace options blur                                # every option with type and current value
+hyperspace hypr add env name=EDITOR value=nvim
+hyperspace hypr add window-rules name=float-mpv 'match={ class = "^mpv$" }' float=true
+hyperspace profile save work -m "two monitors"         # capture everything
+hyperspace --profile work set general.gaps_in 12       # edit a profile, desktop untouched
+hyperspace profile switch work                         # save the active profile, apply work
+hyperspace session save music && hyperspace session restore music
+hyperspace pkg missing && hyperspace pkg install
+```
+
+| Group | Commands |
+|-------|----------|
+| Interface | `tui [tab]` |
+| Components | `list` · `status [mods]` · `diff [mods]` · `install [mods]` · `sync [mods]` · `edit [mod]` · `reload [mods]` |
+| Hyprland | `bind list\|show\|add\|set\|rm\|toggle\|run\|move\|conflicts\|dispatchers` · `set` · `get` · `unset` · `options` · `hypr list\|show\|add\|set\|rm\|toggle\|move\|verify\|fmt\|files\|upgrade\|cat` |
+| Profiles & state | `profile list\|save\|update\|apply\|switch\|diff\|status\|show\|current\|note\|rename\|copy\|rm\|export\|import` · `backup` · `backups` · `restore <id>` · `prune [keep]` · `session list\|save\|show\|restore\|rm` |
+| System | `doctor` · `pkg list\|missing\|install\|remove\|add\|forget\|info` |
+| Meta | `completion bash\|zsh\|fish` · `version` · `help [command]` |
+
+Options: `-n/--dry-run`, `-j/--json`, `-q/--quiet`, `-y/--yes`, `--link`,
+`--copy`, `--no-backup`, `--from SRC`, `-p/--profile NAME`, `--repo`,
+`-m/--note`, `-d/--desc`, `-o/--opts`, `--no-verify`, `--no-reload`,
+`--root`, `--target`, `--home DIR` (sandbox: never touches the running
+session), `-c/--config`, `--no-color`, `--color WHEN`. `hyperspace help
+<command>` shows details. Completions for bash, zsh and fish are installed
+by the packages.
+
+## How the Hyprland config is laid out
+
+```
+~/.config/hypr/
+├── hyprland.lua            entry point: runs hyperspace/loader.lua
+├── user.lua                your free-form Lua, runs last
+└── hyperspace/
+    ├── loader.lua          shipped with hyperspace (hyperspace hypr upgrade)
+    ├── vars.lua            { name = "terminal", value = "kitty" }  →  "$terminal"
+    ├── monitors.lua        hl.monitor(entry)
+    ├── env.lua             hl.env(name, value)
+    ├── autostart.lua       run once at login
+    ├── settings.lua        hl.config({ general = { gaps_in = 2, … } })
+    ├── look.lua            curves and animations
+    ├── input.lua           devices and gestures
+    ├── binds.lua           { keys = "$mainMod + Q", dsp = "exec_cmd", arg = "$terminal", desc = "Terminal" }
+    └── rules.lua           window / workspace / layer rules
+```
+
+Data files hold only literals, so they stay readable and diff cleanly.
+`skip = true` switches an entry off, `desc = "…"` documents it (bind
+descriptions show up in `hyprctl binds`). Functions, submaps and event
+handlers go in `user.lua`. `tests/hlmock.lua` proves the modular config
+makes exactly the same Hyprland calls as the original monolithic file.
+
+## Config file
 
 `~/.config/hyperspace/config` (plain `key = value`, never sourced). See
-[`examples/config`](examples/config).
+[`examples/config`](examples/config): `root`, `target`, `mode`, `backup`,
+`verify`, `autoreload`, `editor`, `tui_tab`, `color`, and the palette
+(`color.accent = #105c5c`, `color.danger = #750f0f`, …).
 
-```ini
-root   = ~/Projects/hyperspace   # git checkout, needed for `sync` with a packaged install
-target = ~/.config
-mode   = copy                    # or link
-backup = true
-color  = auto
-```
+## Where things are stored
 
-## Keybinds (SUPER = mainMod)
+| What | Where |
+|------|-------|
+| Profiles | `~/.local/share/hyperspace/profiles/<name>/` (`profile.json` + `files/<module>/`) |
+| Sessions | `~/.local/share/hyperspace/sessions/<name>.json` |
+| Extra packages | `~/.local/share/hyperspace/packages` |
+| Snapshots | `~/.local/state/hyperspace/backups/<id>/` (files under their absolute paths) |
 
-| Keys | Action |
-|------|--------|
-| `SUPER+Q` | kitty |
-| `SUPER+E` | thunar |
-| `SUPER+R` | rofi launcher |
-| `SUPER+C` | close window |
-| `SUPER+V` | toggle floating |
-| `SUPER+SHIFT+V` | clipboard history (`clip pick`) |
-| `SUPER+P` / `SUPER+J` | pseudo-tile / toggle split |
-| `SUPER+arrows` | move focus |
-| `SUPER+S` / `SUPER+SHIFT+S` | special workspace / move window there |
-| `SUPER+M` | exit Hyprland |
-| `Print` | region screenshot to clipboard |
-| `SUPER+Print` | delayed (5 s) region screenshot |
-| `ALT+F1` | OCR |
-| media / brightness keys | wpctl, playerctl, brightnessctl |
+## Known issues in the shipped configs
 
-## Known issues in the snapshot
-
-`hyperspace doctor` reports these; they are kept as-is so the snapshot stays
-faithful to the live system:
+`hyperspace doctor` reports these; they are kept so the configs stay faithful
+to the live desktop they came from:
 
 - `hyprlock.conf` calls `hypr/hyprlock/check-capslock.sh` and `status.sh`, which don't exist.
 - `hyprlock/colors.conf` points at `~/Pictures/Wallpapers/random_wallpaper.png`, which doesn't exist.
-- `hyprland.lua` and `hyprpaper.conf` use absolute `/home/silverx/...` paths
-  (wallpaper, jcode hotkey scripts).
+- `binds.lua` and `hyprpaper.conf` use absolute `/home/silverx/...` paths (wallpaper, jcode hotkey scripts).
+
+Session restore launches missing apps on their saved workspaces; it does not
+move windows that are already open.
 
 ## Development
 
 ```sh
-make test         # smoke tests in a throwaway $HOME
-make lint         # bash -n + shellcheck
+make build        # build/hyperspace
+make test         # Go tests (incl. headless TUI), Lua equivalence, smoke tests in a throwaway $HOME
+make lint         # gofmt, go vet, shellcheck
 make completions  # regenerate completions/ after changing the CLI
-nix develop       # shell with shellcheck, zsh, fish
+make vendor-hash  # update flake.nix after changing go.mod
+nix develop       # shell with go, lua, shellcheck, zsh, fish
 ```
+
+Architecture notes for AI assistants: [LLM.md](LLM.md).
 
 ## License
 

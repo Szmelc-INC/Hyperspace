@@ -96,8 +96,12 @@ func genBash() string {
 		if f.Short != "" {
 			pat = "-" + f.Short + "|" + pat
 		}
-		b.WriteString("    " + pat + ") " + bashWords(f.Comp) + "\n")
-		b.WriteString("      mapfile -t COMPREPLY < <(compgen -W \"$words\" -- \"$cur\"); return ;;\n")
+		if w := bashWords(f.Comp); strings.HasSuffix(w, "return") {
+			b.WriteString("    " + pat + ") " + w + " ;;\n")
+		} else {
+			b.WriteString("    " + pat + ") " + w + "\n")
+			b.WriteString("      mapfile -t COMPREPLY < <(compgen -W \"$words\" -- \"$cur\"); return ;;\n")
+		}
 	}
 	b.WriteString("  esac\n")
 	b.WriteString("  if [[ $cur == -* ]]; then words=" + sq(strings.Join(allFlags, "\n")) + "\n")
