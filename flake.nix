@@ -7,8 +7,10 @@
     let
       systems = [ "x86_64-linux" "aarch64-linux" ];
       forAll = f: nixpkgs.lib.genAttrs systems (system: f nixpkgs.legacyPackages.${system});
-      version = builtins.head (builtins.match ''.*var Version = "([^"]+)".*''
-        (builtins.readFile ./internal/core/env.go));
+      # version: the `var Version = "x.y.z"` line of internal/core/env.go
+      versionLine = builtins.head (builtins.filter (l: builtins.match ''var Version = ".*"'' l != null)
+        (nixpkgs.lib.splitString "\n" (builtins.readFile ./internal/core/env.go)));
+      version = builtins.head (builtins.match ''var Version = "(.*)"'' versionLine);
     in
     {
       packages = forAll (pkgs: rec {

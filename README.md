@@ -98,6 +98,9 @@ hyperspace pkg missing && hyperspace pkg install
 | System | `doctor` · `pkg list\|missing\|install\|remove\|add\|forget\|info` |
 | Meta | `completion bash\|zsh\|fish` · `version` · `help [command]` |
 
+Quote a bind command that has its own flags as one argument —
+`exec_cmd 'grep -n foo'` — otherwise `-n` is read as `--dry-run`.
+
 Options: `-n/--dry-run`, `-j/--json`, `-q/--quiet`, `-y/--yes`, `--link`,
 `--copy`, `--no-backup`, `--from SRC`, `-p/--profile NAME`, `--repo`,
 `-m/--note`, `-d/--desc`, `-o/--opts`, `--no-verify`, `--no-reload`,

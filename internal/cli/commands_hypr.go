@@ -21,6 +21,8 @@ func init() {
 				"ARG is text, a number or a Lua table: kitty, 3, '{ workspace = 2 }'.\n" +
 				"-d sets the description, -o the options (locked,repeating,release,mouse …).\n" +
 				"A key may also be given as #N (position in 'bind list').\n" +
+				"Quote a command with flags as one argument: exec_cmd 'grep -n foo' (an unquoted -n would\n" +
+				"be read as --dry-run).\n" +
 				"Changes are checked with Hyprland --verify-config and Hyprland is reloaded.",
 			Subs: []Sub{
 				{"list", "", "List binds (--json)", ""},
@@ -359,7 +361,7 @@ func cmdBind(c *Ctx, args []string) error {
 		return c.saveHypr(cfg, h, "moved bind "+b.Get("keys").Text())
 	case "run":
 		expr := hypr.DispatchExpr(b, vars)
-		if c.Opt.DryRun {
+		if c.Opt.DryRun || c.Env.Sandbox {
 			core.Would("hyprctl dispatch %s", expr)
 			return nil
 		}

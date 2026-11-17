@@ -174,7 +174,7 @@ func IsModular(dir string) bool {
 // are kept in Errs (that file stays read-only until fixed).
 func Load(dir string) (*Config, error) {
 	if !IsModular(dir) {
-		return nil, fmt.Errorf("%s is not a Hyperspace hypr config (no hyperspace/loader.lua) — run 'hyperspace install hypr' or 'hyperspace hypr init'", dir)
+		return nil, fmt.Errorf("%s is not a Hyperspace hypr config (no hyperspace/loader.lua) — 'hyperspace install hypr' deploys the modular layout (your files are snapshotted)", dir)
 	}
 	c := &Config{Dir: dir, files: map[string]*L.Value{}, Errs: map[string]error{}, dirty: map[string]bool{}}
 	for _, f := range DataFiles {
