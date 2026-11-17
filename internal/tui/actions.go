@@ -734,6 +734,9 @@ func (m *model) execInteractive(c *exec.Cmd, note string, reload ...int) tea.Cmd
 	if m.env.Sandbox {
 		return act("would run: "+strings.Join(c.Args, " "), nil)
 	}
+	if err := core.CanRun(c); err != nil {
+		return act("", err)
+	}
 	return tea.ExecProcess(c, func(err error) tea.Msg { return execDoneMsg{err: err, note: note, reload: reload} })
 }
 

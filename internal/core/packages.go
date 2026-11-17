@@ -197,10 +197,17 @@ func InstallCommand(pkgs []Package) (*exec.Cmd, error) {
 		}
 		return exec.Command(h, append([]string{"-S", "--needed", "--sudo", "pkexec"}, append(repo, aur...)...)...), nil
 	}
-	if !HasBin("pacman") {
-		return nil, fmt.Errorf("pacman not found — install %s with your package manager", strings.Join(repo, " "))
-	}
 	return exec.Command("pkexec", append([]string{"pacman", "-S", "--needed"}, repo...)...), nil
+}
+
+// CanRun reports why an install/remove command can't run here (nil = it can).
+func CanRun(cmd *exec.Cmd) error {
+	for _, b := range cmd.Args[:min(2, len(cmd.Args))] {
+		if (b == "pacman" || b == "pkexec") && !HasBin(b) {
+			return fmt.Errorf("%s not found — install the packages with your package manager", b)
+		}
+	}
+	return nil
 }
 
 // RemoveCommand builds the command that removes names (pkexec pacman -Rns).

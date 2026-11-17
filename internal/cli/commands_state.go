@@ -536,6 +536,9 @@ func cmdPkg(c *Ctx, args []string) error {
 			core.Would("%s", strings.Join(cmd.Args, " "))
 			return nil
 		}
+		if err := core.CanRun(cmd); err != nil {
+			return err
+		}
 		return runInteractive(cmd.Args[0], cmd.Args[1:]...)
 	case "remove", "rm":
 		if err := needArgs(args, 2, "pkg remove <names>"); err != nil {
