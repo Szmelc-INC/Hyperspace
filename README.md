@@ -21,7 +21,8 @@ tool, `hyperspace`, to manage all of it — a **TUI** for everyday use and a
   profiles, edit a profile without touching the desktop, export/import it.
 - **One theme for everything.** Pick a palette (8 built in, your own, or
   generated from a wallpaper with matugen) and waybar, rofi, dunst,
-  wlogout, fuzzel, hyprlock, kitty (incl. the diff kitten) and the
+  wlogout, fuzzel, hyprlock, kitty (incl. the diff kitten), tmux, mpv,
+  GTK 3/4 apps (Thunar), Qt apps via qt5ct/qt6ct (FeatherPad), btop and the
   Hyprland borders change together.
 - **Wallpapers per monitor.** Images and folder slideshows through
   hyprpaper, videos and gifs through mpvpaper, a rofi picker with
@@ -61,7 +62,7 @@ hyperspace install         # deploy, then: hyperspace reload
 
 | Tab | What you manage |
 |-----|-----------------|
-| **1 Components** | hypr, waybar, dunst, rofi, wlogout, fuzzel, kitty, clip, wallpapers: repo vs live, install, sync, diff, reload |
+| **1 Components** | hypr, waybar, dunst, rofi, wlogout, fuzzel, kitty, tmux, mpv, featherpad, thunar, gtk3, gtk4, qt5ct, qt6ct, btop, clip, wallpapers: repo vs live, install, sync, diff, reload |
 | **2 Packages** | programs the configs call, install (`pkexec pacman` / paru / yay), uninstall, extra packages |
 | **3 Binds** | key bindings: add, edit, on/off, reorder, run now, conflict detection |
 | **4 Settings** | `hl.config` options; `A` lists every option the installed Hyprland knows, with types |
@@ -136,6 +137,13 @@ rewrites your main configs:
 | fuzzel | `fuzzel_theme.ini` |
 | hyprlock | `hyprlock/colors.conf` (non-color variables such as fonts are kept) |
 | kitty | `colors.conf` (UI, tabs, marks, ANSI 0–15; reloaded with SIGUSR1), `diff.conf` (diff kitten) |
+| tmux | `colors.conf` (status line, borders, modes; `tmux source-file` when a server runs) |
+| mpv | `colors.conf` (OSD, via `include=`), `script-opts/osc.conf`, `script-opts/console.conf` |
+| FeatherPad | `fp_dark_syntax_colors.conf` (window colors come from qt6ct) |
+| GTK 3 (Thunar) | `gtk-3.0/hyperspace.css` (named colors + `.thunar` rules), imported by `gtk.css` |
+| GTK 4 | `gtk-4.0/hyperspace.css` (libadwaita named colors and CSS variables) |
+| qt5ct / qt6ct | `colors/hyperspace.conf`; an existing `qt5ct.conf`/`qt6ct.conf` gets `color_scheme_path` pointed at it (nothing else changes) |
+| btop | `themes/hyperspace.theme`; an existing `btop.conf` gets `color_theme = "hyperspace"` |
 | hyprpaper | `hyprpaper.conf` |
 | Hyprland | `general.col.*` / shadow in `settings.lua`, verified like every edit |
 
@@ -170,6 +178,12 @@ required; the rest fall back (terminal colors to the semantic roles: red →
 bright → normal). Built-ins: `midnight` (the original look, default),
 `szmelc`, `glacier` (cold steel greys, ice-blue accent), `catppuccin-mocha`,
 `gruvbox-dark`, `tokyo-night`, `nord`, `mono`.
+
+tmux loads `~/.tmux.conf` first and `~/.config/tmux/tmux.conf` after it, so
+the tmux module only sets the look and leaves your keys alone. GTK and Qt apps
+read their colors at start: restart them after a theme change. Qt apps need
+`QT_QPA_PLATFORMTHEME=qt6ct` (or qt5ct). The palette is kept to one accent
+hue plus the theme's ok/warn/danger; nothing in the renders is rainbow.
 
 kitty's own settings stay in `kitty.conf`; machine-local overrides go to
 `~/.config/kitty/local.conf` (optional, never shipped). `search.py` is the

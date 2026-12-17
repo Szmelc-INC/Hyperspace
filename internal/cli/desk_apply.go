@@ -97,7 +97,7 @@ func ApplyDesk(env *core.Env, d *desk.Desk, o DeskApply) (DeskReport, error) {
 	}
 
 	if o.Reload {
-		for _, name := range []string{"waybar", "dunst", "kitty"} {
+		for _, name := range []string{"waybar", "dunst", "kitty", "tmux"} {
 			if !changedMods[name] {
 				continue
 			}

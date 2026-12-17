@@ -12,19 +12,28 @@ import (
 // exists live it belongs to the renderer: status/diff/sync ignore it and
 // install only creates it when it is missing.
 var Generated = map[string][]string{
-	"hypr":    {"hyprpaper.conf", "hyprlock/colors.conf"},
-	"waybar":  {"colors.css", "layout.jsonc"},
-	"rofi":    {"colors.rasi"},
-	"dunst":   {"dunstrc.d/10-hyperspace-colors.conf", "dunstrc.d/20-hyperspace.conf"},
-	"wlogout": {"colors.css"},
-	"fuzzel":  {"fuzzel_theme.ini"},
-	"kitty":   {"colors.conf", "diff.conf"},
+	"hypr":       {"hyprpaper.conf", "hyprlock/colors.conf"},
+	"waybar":     {"colors.css", "layout.jsonc"},
+	"rofi":       {"colors.rasi"},
+	"dunst":      {"dunstrc.d/10-hyperspace-colors.conf", "dunstrc.d/20-hyperspace.conf"},
+	"wlogout":    {"colors.css"},
+	"fuzzel":     {"fuzzel_theme.ini"},
+	"kitty":      {"colors.conf", "diff.conf"},
+	"tmux":       {"colors.conf"},
+	"mpv":        {"colors.conf", "script-opts/osc.conf", "script-opts/console.conf"},
+	"featherpad": {"fp_dark_syntax_colors.conf"},
+	"gtk3":       {"hyperspace.css"},
+	"gtk4":       {"hyperspace.css"},
+	"qt5ct":      {"colors/hyperspace.conf"},
+	"qt6ct":      {"colors/hyperspace.conf"},
+	"btop":       {"themes/hyperspace.theme"},
 }
 
 // ignored are live paths of a config module that are neither shipped nor
 // worth capturing: VCS data and plugin checkouts managed by other tools.
 var ignored = map[string][]string{
-	"tmux": {"plugins/"},
+	"tmux":       {"plugins/"},
+	"featherpad": {"fp.conf"}, // window state, sessions and recent files
 }
 
 // IsIgnored reports whether a live file is outside Hyperspace's business
