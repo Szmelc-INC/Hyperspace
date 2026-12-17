@@ -1,6 +1,7 @@
 package desk
 
 import (
+	"fmt"
 	"os"
 	"path/filepath"
 	"strings"
@@ -278,5 +279,39 @@ func TestHyprlockKeepsVariables(t *testing.T) {
 	}
 	if strings.Count(got, "$text_color") != 1 {
 		t.Errorf("duplicated color:\n%s", got)
+	}
+}
+
+// A theme with only the required roles still gives kitty a full, valid
+// ANSI palette through the term_* fallbacks.
+func TestTermPaletteFallbacks(t *testing.T) {
+	th := &Theme{Name: "min", Raw: map[string]string{"bg": "#101010", "fg": "#e0e0e0", "accent": "#105c5c"}}
+	out := KittyColors(th)
+	for i := 0; i < 16; i++ {
+		var key, val string
+		for _, line := range strings.Split(out, "\n") {
+			f := strings.Fields(line)
+			if len(f) == 2 && f[0] == fmt.Sprintf("color%d", i) {
+				key, val = f[0], f[1]
+			}
+		}
+		if key == "" || !ValidColor(val) {
+			t.Fatalf("color%d missing or invalid in:\n%s", i, out)
+		}
+	}
+	if got := th.Get("term_bright_black"); got != th.Get("fg_dim") {
+		t.Errorf("term_bright_black = %s, want fg_dim", got)
+	}
+	if Mix("#000000", "#ffffff", 0.5) != "#808080" {
+		t.Errorf("Mix midpoint = %s", Mix("#000000", "#ffffff", 0.5))
+	}
+}
+
+func TestIgnoredPaths(t *testing.T) {
+	tm, _ := core.GetModule("kitty")
+	for rel, want := range map[string]bool{".git/HEAD": true, "x/.git/config": true, "kitty.conf": false, "colors.conf": false} {
+		if got := core.IsIgnored(tm, rel); got != want {
+			t.Errorf("IsIgnored(kitty, %s) = %v, want %v", rel, got, want)
+		}
 	}
 }

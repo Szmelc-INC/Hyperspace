@@ -19,9 +19,10 @@ tool, `hyperspace`, to manage all of it — a **TUI** for everyday use and a
   Hyprland reloads. A rejected change writes nothing.
 - **Profiles.** Save the whole environment under a name, switch between
   profiles, edit a profile without touching the desktop, export/import it.
-- **One theme for everything.** Pick a palette (7 built in, your own, or
+- **One theme for everything.** Pick a palette (8 built in, your own, or
   generated from a wallpaper with matugen) and waybar, rofi, dunst,
-  wlogout, fuzzel, hyprlock and the Hyprland borders change together.
+  wlogout, fuzzel, hyprlock, kitty (incl. the diff kitten) and the
+  Hyprland borders change together.
 - **Wallpapers per monitor.** Images and folder slideshows through
   hyprpaper, videos and gifs through mpvpaper, a rofi picker with
   thumbnails.
@@ -60,7 +61,7 @@ hyperspace install         # deploy, then: hyperspace reload
 
 | Tab | What you manage |
 |-----|-----------------|
-| **1 Components** | hypr, waybar, dunst, rofi, wlogout, fuzzel, clip, wallpapers: repo vs live, install, sync, diff, reload |
+| **1 Components** | hypr, waybar, dunst, rofi, wlogout, fuzzel, kitty, clip, wallpapers: repo vs live, install, sync, diff, reload |
 | **2 Packages** | programs the configs call, install (`pkexec pacman` / paru / yay), uninstall, extra packages |
 | **3 Binds** | key bindings: add, edit, on/off, reorder, run now, conflict detection |
 | **4 Settings** | `hl.config` options; `A` lists every option the installed Hyprland knows, with types |
@@ -134,6 +135,7 @@ rewrites your main configs:
 | wlogout | `colors.css` |
 | fuzzel | `fuzzel_theme.ini` |
 | hyprlock | `hyprlock/colors.conf` (non-color variables such as fonts are kept) |
+| kitty | `colors.conf` (UI, tabs, marks, ANSI 0–15; reloaded with SIGUSR1), `diff.conf` (diff kitten) |
 | hyprpaper | `hyprpaper.conf` |
 | Hyprland | `general.col.*` / shadow in `settings.lua`, verified like every edit |
 
@@ -160,10 +162,18 @@ hyperspace menu                                        # the rofi panel
 Themes are `key = value` files of semantic roles (`hyperspace theme
 roles`): `bg bg_alt surface line fg fg_dim accent on_accent accent_text
 accent_alt highlight on_highlight danger on_danger danger_text warn ok
-border_a border_b border_inactive shadow opacity bar_opacity border_angle`.
-Only `bg`, `fg` and `accent` are required; the rest fall back. Built-ins:
-`midnight` (the original look, default), `szmelc`, `catppuccin-mocha`,
-`gruvbox-dark`, `tokyo-night`, `nord`, `mono`. Presets: `original`
+border_a border_b border_inactive shadow opacity bar_opacity border_angle`,
+plus the terminal palette `term_cursor term_selection term_black … term_white
+term_bright_black … term_bright_white`. Only `bg`, `fg` and `accent` are
+required; the rest fall back (terminal colors to the semantic roles: red →
+`danger_text`, green → `ok`, blue → `accent_text`, bright black → `fg_dim`,
+bright → normal). Built-ins: `midnight` (the original look, default),
+`szmelc`, `glacier` (cold steel greys, ice-blue accent), `catppuccin-mocha`,
+`gruvbox-dark`, `tokyo-night`, `nord`, `mono`.
+
+kitty's own settings stay in `kitty.conf`; machine-local overrides go to
+`~/.config/kitty/local.conf` (optional, never shipped). `search.py` is the
+search kitten from trygveaa/kitty-kitten-search (GPLv3, header kept). Presets: `original`
 (midnight + classic bar), `midnight`, `szmelc`, `focus`.
 
 Binds: `SUPER+H` panel, `SUPER+SHIFT+W` wallpaper picker, `SUPER+N` do not

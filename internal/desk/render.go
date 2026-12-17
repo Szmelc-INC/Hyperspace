@@ -83,7 +83,7 @@ func (d *Desk) RenderedTheme() string {
 func colorRoles(t *Theme) [][2]string {
 	var out [][2]string
 	for _, r := range Roles {
-		if r.Name == "opacity" || r.Name == "bar_opacity" || r.Name == "border_angle" {
+		if r.Name == "opacity" || r.Name == "bar_opacity" || r.Name == "border_angle" || strings.HasPrefix(r.Name, "term_") {
 			continue
 		}
 		if v := t.Get(r.Name); v != "" {
@@ -102,6 +102,8 @@ func ThemeOutputs(t *Theme, hyprlockOld string) []Output {
 		{"wlogout", "colors.css", WlogoutColors(t)},
 		{"fuzzel", "fuzzel_theme.ini", FuzzelColors(t)},
 		{"hypr", "hyprlock/colors.conf", HyprlockColors(t, hyprlockOld)},
+		{"kitty", "colors.conf", KittyColors(t)},
+		{"kitty", "diff.conf", KittyDiff(t)},
 	}
 }
 

@@ -49,7 +49,13 @@ packages. TUI (bubbletea/lipgloss/glamour) and CLI share one engine.
 - Never type Nerd Font glyphs from the BMP private-use area (U+E000–F8FF)
   into files by hand through tools that may drop them; write them by
   codepoint (`\uf0f3` in Go, `chr()` in a script) and check the bytes.
-- mpvpaper/hyprpaper/dunstctl/rofi are never touched in a `--home` sandbox.
+- mpvpaper/hyprpaper/dunstctl/rofi/kitty are never touched in a `--home` sandbox.
+- Reload after a theme render: waybar SIGUSR2, dunst `dunstctl reload`,
+  kitty SIGUSR1 (`Env.Reload` + the list in `ApplyDesk`).
+- `core.IsIgnored`: `.git/` and per-module plugin dirs (`tmux/plugins/`)
+  are never captured into profiles nor listed as untracked.
+- Terminal colors are `term_*` roles; renderers for apps outside the bar
+  layer live in `internal/desk/apps.go`.
 
 ## Adding things
 

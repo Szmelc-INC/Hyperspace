@@ -31,6 +31,7 @@ var Modules = []Module{
 	{"rofi", "config/rofi", "cfg", "rofi", "Launcher, themes, power/wifi/bluetooth menus", "", "config.rasi"},
 	{"wlogout", "config/wlogout", "cfg", "wlogout", "Logout / power menu", "", "layout"},
 	{"fuzzel", "config/fuzzel", "cfg", "fuzzel", "Fuzzy launcher (used by clip)", "", "fuzzel.ini"},
+	{"kitty", "config/kitty", "cfg", "kitty", "Terminal: config, kittens (search, diff colors), menu scripts", "SIGUSR1", "kitty.conf"},
 	{"clip", "bin/clip", "bin", "clip", "Clipboard history picker (cliphist + fuzzel)", "", "."},
 	{"wallpapers", "assets/wallpapers", "wall", ".", "Wallpapers referenced by hyprpaper", "", ""},
 }
@@ -229,7 +230,7 @@ func (e *Env) Untracked(src Source, m Module) []string {
 	base := src.Path(m)
 	var out []string
 	for _, rel := range ListFiles(e.Target(m), true) {
-		if IsGenerated(m, rel) {
+		if IsGenerated(m, rel) || IsIgnored(m, rel) {
 			continue
 		}
 		if _, err := os.Lstat(filepath.Join(base, rel)); err != nil {
