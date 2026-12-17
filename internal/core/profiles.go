@@ -107,7 +107,13 @@ func (e *Env) writeMeta(p Profile) error {
 // captureFiles lists what a profile stores for a module from a base dir.
 func (e *Env) captureFiles(m Module, base string) []string {
 	if m.Base == "cfg" {
-		return ListFiles(base, true)
+		var out []string
+		for _, rel := range ListFiles(base, true) {
+			if !IsIgnored(m, rel) {
+				out = append(out, rel)
+			}
+		}
+		return out
 	}
 	// bin and wallpaper modules: only what the repo tracks (wallpaper dirs can be huge)
 	var out []string

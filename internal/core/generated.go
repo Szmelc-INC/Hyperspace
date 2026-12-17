@@ -3,6 +3,7 @@ package core
 import (
 	"os"
 	"path/filepath"
+	"strings"
 )
 
 // Generated lists module files that `hyperspace` renders from the desktop
@@ -17,6 +18,27 @@ var Generated = map[string][]string{
 	"dunst":   {"dunstrc.d/10-hyperspace-colors.conf", "dunstrc.d/20-hyperspace.conf"},
 	"wlogout": {"colors.css"},
 	"fuzzel":  {"fuzzel_theme.ini"},
+	"kitty":   {"colors.conf", "diff.conf"},
+}
+
+// ignored are live paths of a config module that are neither shipped nor
+// worth capturing: VCS data and plugin checkouts managed by other tools.
+var ignored = map[string][]string{
+	"tmux": {"plugins/"},
+}
+
+// IsIgnored reports whether a live file is outside Hyperspace's business
+// (skipped by profile capture and the untracked list).
+func IsIgnored(m Module, rel string) bool {
+	if rel == ".git" || strings.HasPrefix(rel, ".git/") || strings.Contains(rel, "/.git/") {
+		return true
+	}
+	for _, p := range ignored[m.Name] {
+		if strings.HasPrefix(rel, p) {
+			return true
+		}
+	}
+	return false
 }
 
 // IsGenerated reports whether rel (relative to the module) is rendered.

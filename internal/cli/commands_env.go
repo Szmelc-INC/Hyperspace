@@ -26,7 +26,7 @@ func init() {
 		&Command{Name: "edit", Args: "[module|file]", Short: "Open a module's main config in $EDITOR", Group: "Components", Comp: "modules", Run: cmdEdit,
 			Long: "Without an argument opens the live hyprland.lua. A module name opens its\nmain file; a path relative to ~/.config opens that file."},
 		&Command{Name: "reload", Args: "[mods]", Short: "Reload running components", Group: "Components", Comp: "modules", Run: cmdReload,
-			Long: "hypr: hyprctl reload; waybar: SIGUSR2; dunst: dunstctl reload.\nNever signals anything with --home (sandbox)."},
+			Long: "hypr: hyprctl reload; waybar: SIGUSR2; dunst: dunstctl reload; kitty: SIGUSR1.\nNever signals anything with --home (sandbox)."},
 		&Command{Name: "backup", Args: "[mods]", Short: "Snapshot live configs", Group: "Profiles & state", Comp: "modules", Run: cmdBackup,
 			Long: "Snapshot the live files of the modules into $XDG_STATE_HOME/hyperspace/backups.\n-m sets a label."},
 		&Command{Name: "backups", Short: "List snapshots", Group: "Profiles & state", Run: cmdBackups,

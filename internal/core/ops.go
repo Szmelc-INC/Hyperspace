@@ -408,6 +408,10 @@ func (e *Env) Reload(m Module) (string, error) {
 		if running("dunst") && has("dunstctl") {
 			return "reloaded", run("dunstctl", "reload")
 		}
+	case "kitty":
+		if running("kitty") {
+			return "reloaded", run("pkill", "-USR1", "-x", "kitty")
+		}
 	}
 	return "", nil
 }

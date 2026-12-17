@@ -143,6 +143,24 @@ border_a
 border_b
 border_inactive
 shadow
+term_cursor
+term_selection
+term_black
+term_red
+term_green
+term_yellow
+term_blue
+term_magenta
+term_cyan
+term_white
+term_bright_black
+term_bright_red
+term_bright_green
+term_bright_yellow
+term_bright_blue
+term_bright_magenta
+term_bright_cyan
+term_bright_white
 opacity
 bar_opacity
 border_angle' ;;
@@ -252,6 +270,7 @@ dunst
 rofi
 wlogout
 fuzzel
+kitty
 clip
 wallpapers' ;;
     diff) words='hypr
@@ -260,6 +279,7 @@ dunst
 rofi
 wlogout
 fuzzel
+kitty
 clip
 wallpapers' ;;
     install) words='hypr
@@ -268,6 +288,7 @@ dunst
 rofi
 wlogout
 fuzzel
+kitty
 clip
 wallpapers' ;;
     sync) words='hypr
@@ -276,6 +297,7 @@ dunst
 rofi
 wlogout
 fuzzel
+kitty
 clip
 wallpapers' ;;
     edit) words='hypr
@@ -284,6 +306,7 @@ dunst
 rofi
 wlogout
 fuzzel
+kitty
 clip
 wallpapers' ;;
     reload) words='hypr
@@ -292,6 +315,7 @@ dunst
 rofi
 wlogout
 fuzzel
+kitty
 clip
 wallpapers' ;;
     backup) words='hypr
@@ -300,6 +324,7 @@ dunst
 rofi
 wlogout
 fuzzel
+kitty
 clip
 wallpapers' ;;
     restore) words=$(hyperspace __complete snapshots 2>/dev/null) ;;

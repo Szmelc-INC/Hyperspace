@@ -22,6 +22,7 @@ optdepends=(
   'rofi: launcher and menus'
   'wlogout: logout menu'
   'fuzzel: launcher used by clip'
+  'kitty: terminal (themed config and kittens)'
   'cliphist: clipboard history for clip'
   'wl-clipboard: clipboard tools'
   'grim: screenshots'

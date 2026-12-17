@@ -77,7 +77,7 @@ _hyperspace() {
             case $words[2] in
               show) local -a vals; vals=(${(f)"$(hyperspace __complete themes 2>/dev/null)"}); compadd -a vals ;;
               use) local -a vals; vals=(${(f)"$(hyperspace __complete themes 2>/dev/null)"}); compadd -a vals ;;
-              set) compadd -- 'bg' 'bg_alt' 'surface' 'line' 'fg' 'fg_dim' 'accent' 'on_accent' 'accent_text' 'accent_alt' 'highlight' 'on_highlight' 'danger' 'on_danger' 'danger_text' 'warn' 'ok' 'border_a' 'border_b' 'border_inactive' 'shadow' 'opacity' 'bar_opacity' 'border_angle' ;;
+              set) compadd -- 'bg' 'bg_alt' 'surface' 'line' 'fg' 'fg_dim' 'accent' 'on_accent' 'accent_text' 'accent_alt' 'highlight' 'on_highlight' 'danger' 'on_danger' 'danger_text' 'warn' 'ok' 'border_a' 'border_b' 'border_inactive' 'shadow' 'term_cursor' 'term_selection' 'term_black' 'term_red' 'term_green' 'term_yellow' 'term_blue' 'term_magenta' 'term_cyan' 'term_white' 'term_bright_black' 'term_bright_red' 'term_bright_green' 'term_bright_yellow' 'term_bright_blue' 'term_bright_magenta' 'term_bright_cyan' 'term_bright_white' 'opacity' 'bar_opacity' 'border_angle' ;;
               new) local -a vals; vals=(${(f)"$(hyperspace __complete themes 2>/dev/null)"}); compadd -a vals ;;
               edit) local -a vals; vals=(${(f)"$(hyperspace __complete themes 2>/dev/null)"}); compadd -a vals ;;
               from-image) _files ;;
@@ -147,13 +147,13 @@ _hyperspace() {
               apply) compadd -- 'theme' 'wall' 'bar' 'dunst' ;;
             esac
           fi ;;
-        status) compadd -- 'hypr' 'waybar' 'dunst' 'rofi' 'wlogout' 'fuzzel' 'clip' 'wallpapers' ;;
-        diff) compadd -- 'hypr' 'waybar' 'dunst' 'rofi' 'wlogout' 'fuzzel' 'clip' 'wallpapers' ;;
-        install) compadd -- 'hypr' 'waybar' 'dunst' 'rofi' 'wlogout' 'fuzzel' 'clip' 'wallpapers' ;;
-        sync) compadd -- 'hypr' 'waybar' 'dunst' 'rofi' 'wlogout' 'fuzzel' 'clip' 'wallpapers' ;;
-        edit) compadd -- 'hypr' 'waybar' 'dunst' 'rofi' 'wlogout' 'fuzzel' 'clip' 'wallpapers' ;;
-        reload) compadd -- 'hypr' 'waybar' 'dunst' 'rofi' 'wlogout' 'fuzzel' 'clip' 'wallpapers' ;;
-        backup) compadd -- 'hypr' 'waybar' 'dunst' 'rofi' 'wlogout' 'fuzzel' 'clip' 'wallpapers' ;;
+        status) compadd -- 'hypr' 'waybar' 'dunst' 'rofi' 'wlogout' 'fuzzel' 'kitty' 'clip' 'wallpapers' ;;
+        diff) compadd -- 'hypr' 'waybar' 'dunst' 'rofi' 'wlogout' 'fuzzel' 'kitty' 'clip' 'wallpapers' ;;
+        install) compadd -- 'hypr' 'waybar' 'dunst' 'rofi' 'wlogout' 'fuzzel' 'kitty' 'clip' 'wallpapers' ;;
+        sync) compadd -- 'hypr' 'waybar' 'dunst' 'rofi' 'wlogout' 'fuzzel' 'kitty' 'clip' 'wallpapers' ;;
+        edit) compadd -- 'hypr' 'waybar' 'dunst' 'rofi' 'wlogout' 'fuzzel' 'kitty' 'clip' 'wallpapers' ;;
+        reload) compadd -- 'hypr' 'waybar' 'dunst' 'rofi' 'wlogout' 'fuzzel' 'kitty' 'clip' 'wallpapers' ;;
+        backup) compadd -- 'hypr' 'waybar' 'dunst' 'rofi' 'wlogout' 'fuzzel' 'kitty' 'clip' 'wallpapers' ;;
         restore) local -a vals; vals=(${(f)"$(hyperspace __complete snapshots 2>/dev/null)"}); compadd -a vals ;;
         completion) compadd -- 'bash' 'zsh' 'fish' ;;
         help) compadd -- 'theme' 'wall' 'notify' 'bar' 'fav' 'preset' 'menu' 'desk' 'list' 'status' 'diff' 'install' 'sync' 'edit' 'reload' 'backup' 'backups' 'restore' 'doctor' 'completion' 'version' 'help' 'bind' 'set' 'get' 'unset' 'options' 'hypr' 'tui' 'profile' 'prune' 'session' 'pkg' ;;

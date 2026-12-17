@@ -43,7 +43,7 @@ var Catalog = []Package{
 	{"jq", []string{"jq"}, "repo", "hypr", "JSON in bind scripts", false},
 	{"libnotify", []string{"notify-send"}, "repo", "hypr", "notify-send", false},
 	{"ocr", []string{"ocr"}, "local", "hypr", "OCR script bound to ALT+F1 (not packaged)", false},
-	{"kitty", []string{"kitty"}, "repo", "hypr", "Terminal ($terminal)", false},
+	{"kitty", []string{"kitty"}, "repo", "hypr,kitty", "Terminal ($terminal)", false},
 	{"thunar", []string{"thunar"}, "repo", "hypr", "File manager ($fileManager)", false},
 	{"thorium-browser-bin", []string{"thorium"}, "aur", "hypr", "Browser ($browser)", false},
 	{"featherpad", []string{"featherpad"}, "repo", "hypr", "Editor ($editor)", false},
