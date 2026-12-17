@@ -105,3 +105,348 @@ func KittyDiff(t *Theme) string {
 	}
 	return b.String()
 }
+
+// ── tmux ──────────────────────────────────────────────────────────────────
+
+// TmuxColors is the look of tmux (status line, borders, messages, modes).
+// It owns the whole status format strings because tmux colors are inline.
+// Flat, no powerline glyphs: the session name is the only filled block.
+func TmuxColors(t *Theme) string {
+	c := func(role string) string { return Hex6(t.Get(role)) }
+	var b strings.Builder
+	b.WriteString(header("#", what(t)) + "\n")
+	lines := []string{
+		fmt.Sprintf(`set -g status-style "bg=%s,fg=%s"`, c("bg"), c("fg_dim")),
+		`set -g status-left-length 30`,
+		`set -g status-right-length 60`,
+		fmt.Sprintf(`set -g status-left "#[bg=%s,fg=%s] #S #[default] "`, c("accent"), c("on_accent")),
+		fmt.Sprintf(`set -g status-right "#{?client_prefix,#[fg=%s]prefix ,}#{?pane_synchronized,#[fg=%s]sync ,}#[fg=%s]%%H:%%M  #[fg=%s]#h "`,
+			c("highlight"), c("danger_text"), c("fg_dim"), c("fg")),
+		fmt.Sprintf(`setw -g window-status-format "#[fg=%s] #I #W "`, c("fg_dim")),
+		fmt.Sprintf(`setw -g window-status-current-format "#[fg=%s,bold] #I #W#{?window_zoomed_flag, *,} "`, c("accent_text")),
+		`setw -g window-status-separator ""`,
+		fmt.Sprintf(`set -g pane-border-style "fg=%s"`, c("line")),
+		fmt.Sprintf(`set -g pane-active-border-style "fg=%s"`, c("accent_text")),
+		fmt.Sprintf(`set -g message-style "bg=%s,fg=%s"`, c("surface"), c("fg")),
+		fmt.Sprintf(`set -g message-command-style "bg=%s,fg=%s"`, c("surface"), c("fg")),
+		fmt.Sprintf(`setw -g mode-style "bg=%s,fg=%s"`, c("term_selection"), c("fg")),
+		fmt.Sprintf(`setw -g copy-mode-match-style "bg=%s,fg=%s"`, c("surface"), c("fg")),
+		fmt.Sprintf(`setw -g copy-mode-current-match-style "bg=%s,fg=%s"`, c("highlight"), c("on_highlight")),
+		fmt.Sprintf(`set -g popup-border-style "fg=%s"`, c("line")),
+		`set -g popup-border-lines rounded`,
+		fmt.Sprintf(`set -g display-panes-active-colour "%s"`, c("accent_text")),
+		fmt.Sprintf(`set -g display-panes-colour "%s"`, c("fg_dim")),
+		fmt.Sprintf(`setw -g clock-mode-colour "%s"`, c("accent_text")),
+	}
+	b.WriteString(strings.Join(lines, "\n") + "\n")
+	return b.String()
+}
+
+// ── mpv ───────────────────────────────────────────────────────────────────
+
+// mpvColor is mpv's #RRGGBB (OSD options also take #AARRGGBB).
+func mpvColor(s string) string { return strings.ToUpper(Hex6(s)) }
+
+// MpvColors is included from mpv.conf: OSD text, outline and the selected
+// item color (mpv's default selection is yellow).
+func MpvColors(t *Theme) string {
+	var b strings.Builder
+	b.WriteString(header("#", what(t)) + "\n")
+	for _, p := range [][2]string{
+		{"osd-color", mpvColor(t.Get("fg"))},
+		{"osd-outline-color", mpvColor(t.Get("bg"))},
+		{"osd-selected-color", mpvColor(t.Get("accent_text"))},
+		{"osd-selected-outline-color", mpvColor(t.Get("bg"))},
+	} {
+		fmt.Fprintf(&b, "%s='%s'\n", p[0], p[1])
+	}
+	return b.String()
+}
+
+// MpvOSC is script-opts/osc.conf: on-screen controller colors only (other
+// osc options go to mpv.conf as script-opts-append, which wins over this).
+func MpvOSC(t *Theme) string {
+	var b strings.Builder
+	b.WriteString(header("#", what(t)) + "\n")
+	for _, p := range [][2]string{
+		{"background_color", t.Get("bg")},
+		{"timecode_color", t.Get("fg")},
+		{"title_color", t.Get("fg")},
+		{"time_pos_color", t.Get("fg")},
+		{"time_pos_outline_color", t.Get("bg")},
+		{"buttons_color", t.Get("fg")},
+		{"small_buttonsL_color", t.Get("fg_dim")},
+		{"small_buttonsR_color", t.Get("fg_dim")},
+		{"top_buttons_color", t.Get("fg_dim")},
+		{"held_element_color", t.Get("accent_text")},
+	} {
+		fmt.Fprintf(&b, "%s=%s\n", p[0], mpvColor(p[1]))
+	}
+	return b.String()
+}
+
+// MpvConsole is script-opts/console.conf: the console and select menus.
+func MpvConsole(t *Theme) string {
+	var b strings.Builder
+	b.WriteString(header("#", what(t)) + "\n")
+	for _, p := range [][2]string{
+		{"focused_color", t.Get("on_accent")},
+		{"focused_back_color", t.Get("accent")},
+		{"match_color", t.Get("accent_text")},
+		{"menu_outline_color", t.Get("line")},
+	} {
+		fmt.Fprintf(&b, "%s=%s\n", p[0], mpvColor(p[1]))
+	}
+	return b.String()
+}
+
+// ── FeatherPad ────────────────────────────────────────────────────────────
+
+// FeatherpadSyntax is FeatherPad's custom syntax colors for its dark scheme
+// (fp.conf: darkColorScheme=true). Few hues: accent for keywords, greys for
+// structure, the theme's ok/warn for strings and numbers.
+func FeatherpadSyntax(t *Theme) string {
+	var b strings.Builder
+	b.WriteString(header("#", what(t)) + "[General]\n")
+	for _, p := range [][2]string{
+		{"BuiltinFunction", "accent_alt"},
+		{"comment", "fg_dim"},
+		{"cssValue", "term_cyan"},
+		{"function", "fg"},
+		{"keyWord", "accent_text"},
+		{"number", "warn"},
+		{"other", "fg_dim"},
+		{"quote", "ok"},
+		{"regex", "term_cyan"},
+		{"type", "term_blue"},
+		{"xmlElement", "accent_text"},
+	} {
+		fmt.Fprintf(&b, "%s=%s\n", p[0], Hex6(t.Get(p[1])))
+	}
+	b.WriteString("\n[curLineHighlight]\nvalue=-1\n\n[whiteSpace]\nvalue=90\n")
+	return b.String()
+}
+
+// ── GTK (Thunar and other GTK apps) ───────────────────────────────────────
+
+// GTK3Colors overrides the named colors GTK 3 themes export and themes the
+// Thunar window (class .thunar) directly, since compiled themes use literal
+// colors in their rules. Apps pick it up on restart.
+func GTK3Colors(t *Theme) string {
+	c := func(role string) string { return CSS(t.Get(role), 1) }
+	var b strings.Builder
+	b.WriteString("/*\n" + header(" *", what(t)) + " */\n\n")
+	for _, p := range [][2]string{
+		{"theme_bg_color", "bg"}, {"theme_fg_color", "fg"},
+		{"theme_base_color", "bg"}, {"theme_text_color", "fg"},
+		{"theme_selected_bg_color", "accent"}, {"theme_selected_fg_color", "on_accent"},
+		{"theme_unfocused_bg_color", "bg"}, {"theme_unfocused_fg_color", "fg"},
+		{"theme_unfocused_base_color", "bg"}, {"theme_unfocused_text_color", "fg"},
+		{"theme_unfocused_selected_bg_color", "surface"}, {"theme_unfocused_selected_fg_color", "fg"},
+		{"insensitive_fg_color", "fg_dim"}, {"borders", "line"}, {"unfocused_borders", "line"},
+		{"warning_color", "warn"}, {"error_color", "danger_text"}, {"success_color", "ok"},
+		{"hs_bg", "bg"}, {"hs_bg_alt", "bg_alt"}, {"hs_surface", "surface"}, {"hs_line", "line"},
+		{"hs_fg", "fg"}, {"hs_fg_dim", "fg_dim"}, {"hs_accent", "accent"}, {"hs_on_accent", "on_accent"},
+		{"hs_accent_text", "accent_text"},
+	} {
+		fmt.Fprintf(&b, "@define-color %-34s %s;\n", p[0], c(p[1]))
+	}
+	b.WriteString(`
+/* Thunar */
+.thunar, .thunar .view, .thunar iconview, .thunar treeview.view {
+    background-color: @hs_bg;
+    color: @hs_fg;
+}
+.thunar placessidebar, .thunar placessidebar list, .thunar .sidebar,
+.thunar .sidebar .view, .thunar toolbar, .thunar menubar, .thunar statusbar {
+    background-color: @hs_bg_alt;
+    color: @hs_fg;
+}
+.thunar .view:selected, .thunar iconview:selected, .thunar treeview.view:selected,
+.thunar row:selected, .thunar .sidebar row:selected {
+    background-color: @hs_accent;
+    color: @hs_on_accent;
+}
+.thunar .view:hover, .thunar row:hover { background-color: @hs_surface; }
+.thunar entry {
+    background-color: @hs_surface;
+    color: @hs_fg;
+    border-color: @hs_line;
+}
+.thunar entry:focus { border-color: @hs_accent_text; }
+.thunar .path-bar button:checked { color: @hs_accent_text; }
+.thunar paned > separator { background-color: @hs_line; }
+`)
+	return b.String()
+}
+
+// GTK4Colors sets libadwaita's named colors (and its CSS variables, GTK
+// 4.16+), which GTK 4 apps honor without per-app rules.
+func GTK4Colors(t *Theme) string {
+	c := func(role string) string { return CSS(t.Get(role), 1) }
+	pairs := [][2]string{
+		{"accent_color", "accent_text"}, {"accent_bg_color", "accent"}, {"accent_fg_color", "on_accent"},
+		{"destructive_color", "danger_text"}, {"destructive_bg_color", "danger"}, {"destructive_fg_color", "on_danger"},
+		{"success_color", "ok"}, {"warning_color", "warn"}, {"error_color", "danger_text"},
+		{"window_bg_color", "bg"}, {"window_fg_color", "fg"},
+		{"view_bg_color", "bg"}, {"view_fg_color", "fg"},
+		{"headerbar_bg_color", "bg_alt"}, {"headerbar_fg_color", "fg"},
+		{"headerbar_backdrop_color", "bg"}, {"headerbar_border_color", "line"},
+		{"sidebar_bg_color", "bg_alt"}, {"sidebar_fg_color", "fg"}, {"sidebar_backdrop_color", "bg_alt"},
+		{"card_bg_color", "bg_alt"}, {"card_fg_color", "fg"},
+		{"popover_bg_color", "bg_alt"}, {"popover_fg_color", "fg"},
+		{"dialog_bg_color", "bg_alt"}, {"dialog_fg_color", "fg"},
+	}
+	var b strings.Builder
+	b.WriteString("/*\n" + header(" *", what(t)) + " */\n\n")
+	for _, p := range pairs {
+		fmt.Fprintf(&b, "@define-color %-26s %s;\n", p[0], c(p[1]))
+	}
+	b.WriteString("\n:root {\n")
+	for _, p := range pairs {
+		fmt.Fprintf(&b, "    --%s: %s;\n", strings.ReplaceAll(strings.TrimSuffix(p[0], "_color"), "_", "-")+"-color", c(p[1]))
+	}
+	b.WriteString("}\n")
+	return b.String()
+}
+
+// ── Qt (qt5ct / qt6ct: FeatherPad and other Qt apps) ──────────────────────
+
+// QtColors is a qt5ct/qt6ct color scheme: 21 QPalette roles in Qt's order
+// (WindowText, Button, Light, Midlight, Dark, Mid, Text, BrightText,
+// ButtonText, Base, Window, Shadow, Highlight, HighlightedText, Link,
+// LinkVisited, AlternateBase, NoRole, ToolTipBase, ToolTipText,
+// PlaceholderText) as #aarrggbb.
+func QtColors(t *Theme) string {
+	argb := func(s string, a float64) string {
+		r, g, bb, _ := RGBA(s)
+		return fmt.Sprintf("#%02x%02x%02x%02x", alphaByte(a), r, g, bb)
+	}
+	bg, fg := t.Get("bg"), t.Get("fg")
+	row := func(text string) string {
+		cols := []string{
+			argb(text, 1), argb(t.Get("surface"), 1), argb(Mix(t.Get("surface"), fg, 0.25), 1),
+			argb(Mix(t.Get("surface"), fg, 0.12), 1), argb(Mix(bg, "#000000", 0.4), 1), argb(t.Get("line"), 1),
+			argb(text, 1), argb("#ffffff", 1), argb(text, 1),
+			argb(t.Get("bg_alt"), 1), argb(bg, 1), argb("#000000", 1),
+			argb(t.Get("accent"), 1), argb(t.Get("on_accent"), 1), argb(t.Get("accent_text"), 1),
+			argb(t.Get("accent_alt"), 1), argb(t.Get("surface"), 1), argb(bg, 1),
+			argb(t.Get("surface"), 1), argb(fg, 1), argb(fg, 0.5),
+		}
+		return strings.Join(cols, ", ")
+	}
+	var b strings.Builder
+	b.WriteString(header(";", what(t)))
+	b.WriteString("[ColorScheme]\n")
+	fmt.Fprintf(&b, "active_colors=%s\n", row(fg))
+	fmt.Fprintf(&b, "disabled_colors=%s\n", row(t.Get("fg_dim")))
+	fmt.Fprintf(&b, "inactive_colors=%s\n", row(fg))
+	return b.String()
+}
+
+// ── btop ──────────────────────────────────────────────────────────────────
+
+// BtopTheme is a btop theme: one hue (accent) for boxes and graphs, the
+// theme's warn/danger only at the hot end of meters.
+func BtopTheme(t *Theme) string {
+	c := func(role string) string { return Hex6(t.Get(role)) }
+	bg, acc := t.Get("bg"), t.Get("accent_text")
+	dim := Mix(bg, acc, 0.45)
+	var b strings.Builder
+	b.WriteString(header("#", what(t)) + "\n")
+	for _, p := range [][2]string{
+		{"main_bg", c("bg")}, {"main_fg", c("fg")}, {"title", c("fg")}, {"hi_fg", c("accent_text")},
+		{"selected_bg", c("surface")}, {"selected_fg", c("fg")}, {"inactive_fg", c("fg_dim")},
+		{"graph_text", c("fg_dim")}, {"meter_bg", c("surface")}, {"proc_misc", c("accent_text")},
+		{"cpu_box", c("line")}, {"mem_box", c("line")}, {"net_box", c("line")}, {"proc_box", c("line")},
+		{"div_line", c("line")},
+		{"followed_bg", c("surface")}, {"followed_fg", c("fg")},
+		{"proc_banner_bg", c("surface")}, {"proc_banner_fg", c("fg")},
+		{"proc_follow_bg", c("accent")}, {"proc_pause_bg", c("danger")},
+		{"temp_start", dim}, {"temp_mid", c("accent_text")}, {"temp_end", c("danger_text")},
+		{"cpu_start", dim}, {"cpu_mid", c("accent_text")}, {"cpu_end", c("highlight")},
+		{"free_start", dim}, {"free_mid", c("accent_text")}, {"free_end", c("accent_text")},
+		{"cached_start", dim}, {"cached_mid", c("accent_alt")}, {"cached_end", c("accent_alt")},
+		{"available_start", dim}, {"available_mid", c("accent_text")}, {"available_end", c("highlight")},
+		{"used_start", dim}, {"used_mid", c("warn")}, {"used_end", c("danger_text")},
+		{"download_start", dim}, {"download_mid", c("accent_text")}, {"download_end", c("highlight")},
+		{"upload_start", dim}, {"upload_mid", c("accent_alt")}, {"upload_end", c("fg")},
+		{"process_start", dim}, {"process_mid", c("accent_text")}, {"process_end", c("highlight")},
+	} {
+		fmt.Fprintf(&b, "theme[%s]=%q\n", p[0], p[1])
+	}
+	return b.String()
+}
+
+// ── settings the apps own ─────────────────────────────────────────────────
+
+// PatchOutputs point settings files that apps own (and rewrite) at the
+// rendered files: one key changes, everything else is kept. Only for files
+// that exist live; a missing file means the app is not set up here. The
+// values do not depend on the theme, so after the first apply these are
+// no-ops.
+func (d *Desk) PatchOutputs() []Output {
+	var out []Output
+	for _, q := range []string{"qt5ct", "qt6ct"} {
+		old := d.readLive(q, q+".conf")
+		if old == "" {
+			continue
+		}
+		c := SetINI(old, "Appearance", "color_scheme_path", d.Env.GeneratedPath(q, "colors/hyperspace.conf"))
+		c = SetINI(c, "Appearance", "custom_palette", "true")
+		out = append(out, Output{q, q + ".conf", c})
+	}
+	if old := d.readLive("btop", "btop.conf"); old != "" {
+		out = append(out, Output{"btop", "btop.conf", SetConfLine(old, "color_theme", `"hyperspace"`)})
+	}
+	return out
+}
+
+// SetINI sets key=value inside [section] of an INI text, adding the key or
+// the section when missing. Other lines are kept as they are.
+func SetINI(text, section, key, value string) string {
+	lines := strings.Split(strings.TrimRight(text, "\n"), "\n")
+	head := "[" + section + "]"
+	in, secAt := false, -1
+	for i, l := range lines {
+		s := strings.TrimSpace(l)
+		if strings.HasPrefix(s, "[") {
+			in = s == head
+			if in {
+				secAt = i
+			}
+			continue
+		}
+		if in {
+			if k, _, ok := strings.Cut(s, "="); ok && strings.TrimSpace(k) == key {
+				lines[i] = key + "=" + value
+				return strings.Join(lines, "\n") + "\n"
+			}
+		}
+	}
+	if secAt < 0 {
+		if len(lines) > 0 && lines[0] != "" {
+			lines = append(lines, "")
+		} else if len(lines) == 1 {
+			lines = nil
+		}
+		lines = append(lines, head, key+"="+value)
+		return strings.Join(lines, "\n") + "\n"
+	}
+	rest := append([]string{key + "=" + value}, lines[secAt+1:]...)
+	lines = append(lines[:secAt+1], rest...)
+	return strings.Join(lines, "\n") + "\n"
+}
+
+// SetConfLine sets a "key = value" line (btop.conf style), appending it
+// when missing.
+func SetConfLine(text, key, value string) string {
+	lines := strings.Split(strings.TrimRight(text, "\n"), "\n")
+	for i, l := range lines {
+		if k, _, ok := strings.Cut(l, "="); ok && strings.TrimSpace(k) == key && !strings.HasPrefix(strings.TrimSpace(l), "#") {
+			lines[i] = key + " = " + value
+			return strings.Join(lines, "\n") + "\n"
+		}
+	}
+	return strings.Join(append(lines, key+" = "+value), "\n") + "\n"
+}

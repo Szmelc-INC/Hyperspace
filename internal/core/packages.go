@@ -44,9 +44,13 @@ var Catalog = []Package{
 	{"libnotify", []string{"notify-send"}, "repo", "hypr", "notify-send", false},
 	{"ocr", []string{"ocr"}, "local", "hypr", "OCR script bound to ALT+F1 (not packaged)", false},
 	{"kitty", []string{"kitty"}, "repo", "hypr,kitty", "Terminal ($terminal)", false},
-	{"thunar", []string{"thunar"}, "repo", "hypr", "File manager ($fileManager)", false},
+	{"thunar", []string{"thunar"}, "repo", "hypr,thunar,gtk3", "File manager ($fileManager)", false},
 	{"thorium-browser-bin", []string{"thorium"}, "aur", "hypr", "Browser ($browser)", false},
-	{"featherpad", []string{"featherpad"}, "repo", "hypr", "Editor ($editor)", false},
+	{"featherpad", []string{"featherpad"}, "repo", "hypr,featherpad,qt6ct", "Editor ($editor)", false},
+	{"qt6ct", []string{"qt6ct"}, "repo", "qt6ct", "Qt 6 colors (QT_QPA_PLATFORMTHEME=qt6ct)", false},
+	{"tmux", []string{"tmux"}, "repo", "tmux", "Terminal multiplexer", false},
+	{"mpv", []string{"mpv"}, "repo", "mpv", "Video player", false},
+	{"btop", []string{"btop"}, "repo", "btop", "System monitor", false},
 	{"polkit-gnome", nil, "repo", "hypr", "Polkit agent (autostart)", false},
 }
 

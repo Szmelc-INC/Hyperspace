@@ -116,7 +116,7 @@ func TestRepoRendersAreCurrent(t *testing.T) {
 	seen := map[string]bool{}
 	for _, o := range outs {
 		seen[o.Module+"/"+o.Rel] = true
-		path := filepath.Join(e.CfgBase, o.Module, o.Rel)
+		path := e.GeneratedPath(o.Module, o.Rel)
 		if os.Getenv("UPDATE_GOLDEN") != "" {
 			if err := WriteFile(path, o.Content); err != nil {
 				t.Fatal(err)
@@ -313,5 +313,27 @@ func TestIgnoredPaths(t *testing.T) {
 		if got := core.IsIgnored(tm, rel); got != want {
 			t.Errorf("IsIgnored(kitty, %s) = %v, want %v", rel, got, want)
 		}
+	}
+}
+
+func TestSetINIAndConfLine(t *testing.T) {
+	in := "[Appearance]\ncolor_scheme_path=/usr/share/qt6ct/colors/darker.conf\nstyle=Fusion\n\n[Fonts]\nfixed=x\n"
+	got := SetINI(in, "Appearance", "color_scheme_path", "/h/qt6ct/colors/hyperspace.conf")
+	want := "[Appearance]\ncolor_scheme_path=/h/qt6ct/colors/hyperspace.conf\nstyle=Fusion\n\n[Fonts]\nfixed=x\n"
+	if got != want {
+		t.Errorf("replace:\n%s", got)
+	}
+	if got := SetINI("[Fonts]\nfixed=x\n", "Appearance", "custom_palette", "true"); got != "[Fonts]\nfixed=x\n\n[Appearance]\ncustom_palette=true\n" {
+		t.Errorf("new section:\n%q", got)
+	}
+	if got := SetINI("[Appearance]\nstyle=Fusion\n", "Appearance", "custom_palette", "true"); got != "[Appearance]\ncustom_palette=true\nstyle=Fusion\n" {
+		t.Errorf("new key:\n%q", got)
+	}
+	if got := SetINI(SetINI(in, "Appearance", "k", "v"), "Appearance", "k", "v"); got != SetINI(in, "Appearance", "k", "v") {
+		t.Errorf("not idempotent")
+	}
+	b := "#* comment color_theme = x\ncolor_theme = \"Default\"\ntheme_background = True\n"
+	if got := SetConfLine(b, "color_theme", `"hyperspace"`); got != "#* comment color_theme = x\ncolor_theme = \"hyperspace\"\ntheme_background = True\n" {
+		t.Errorf("btop:\n%s", got)
 	}
 }

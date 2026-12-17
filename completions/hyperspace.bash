@@ -271,6 +271,15 @@ rofi
 wlogout
 fuzzel
 kitty
+tmux
+mpv
+featherpad
+thunar
+gtk3
+gtk4
+qt5ct
+qt6ct
+btop
 clip
 wallpapers' ;;
     diff) words='hypr
@@ -280,6 +289,15 @@ rofi
 wlogout
 fuzzel
 kitty
+tmux
+mpv
+featherpad
+thunar
+gtk3
+gtk4
+qt5ct
+qt6ct
+btop
 clip
 wallpapers' ;;
     install) words='hypr
@@ -289,6 +307,15 @@ rofi
 wlogout
 fuzzel
 kitty
+tmux
+mpv
+featherpad
+thunar
+gtk3
+gtk4
+qt5ct
+qt6ct
+btop
 clip
 wallpapers' ;;
     sync) words='hypr
@@ -298,6 +325,15 @@ rofi
 wlogout
 fuzzel
 kitty
+tmux
+mpv
+featherpad
+thunar
+gtk3
+gtk4
+qt5ct
+qt6ct
+btop
 clip
 wallpapers' ;;
     edit) words='hypr
@@ -307,6 +343,15 @@ rofi
 wlogout
 fuzzel
 kitty
+tmux
+mpv
+featherpad
+thunar
+gtk3
+gtk4
+qt5ct
+qt6ct
+btop
 clip
 wallpapers' ;;
     reload) words='hypr
@@ -316,6 +361,15 @@ rofi
 wlogout
 fuzzel
 kitty
+tmux
+mpv
+featherpad
+thunar
+gtk3
+gtk4
+qt5ct
+qt6ct
+btop
 clip
 wallpapers' ;;
     backup) words='hypr
@@ -325,6 +379,15 @@ rofi
 wlogout
 fuzzel
 kitty
+tmux
+mpv
+featherpad
+thunar
+gtk3
+gtk4
+qt5ct
+qt6ct
+btop
 clip
 wallpapers' ;;
     restore) words=$(hyperspace __complete snapshots 2>/dev/null) ;;

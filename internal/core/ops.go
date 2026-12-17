@@ -412,6 +412,11 @@ func (e *Env) Reload(m Module) (string, error) {
 		if running("kitty") {
 			return "reloaded", run("pkill", "-USR1", "-x", "kitty")
 		}
+	case "tmux":
+		// only when a server runs on the default socket
+		if has("tmux") && exec.Command("tmux", "has-session").Run() == nil {
+			return "reloaded", run("tmux", "source-file", filepath.Join(e.Target(m), "tmux.conf"))
+		}
 	}
 	return "", nil
 }

@@ -51,7 +51,12 @@ packages. TUI (bubbletea/lipgloss/glamour) and CLI share one engine.
   codepoint (`\uf0f3` in Go, `chr()` in a script) and check the bytes.
 - mpvpaper/hyprpaper/dunstctl/rofi/kitty are never touched in a `--home` sandbox.
 - Reload after a theme render: waybar SIGUSR2, dunst `dunstctl reload`,
-  kitty SIGUSR1 (`Env.Reload` + the list in `ApplyDesk`).
+  kitty SIGUSR1, tmux `source-file` (`Env.Reload` + the list in `ApplyDesk`).
+- `Desk.PatchOutputs`: files the apps own (`qt5ct.conf`, `qt6ct.conf`,
+  `btop.conf`) get one theme-independent key set, only when they exist live;
+  they are not in `core.Generated` and have no repo copy.
+- Golden renders live at `Target(module)` (= `config/<Dst>` in the repo), not
+  `config/<module name>` (gtk3 → `config/gtk-3.0`).
 - `core.IsIgnored`: `.git/` and per-module plugin dirs (`tmux/plugins/`)
   are never captured into profiles nor listed as untracked.
 - Terminal colors are `term_*` roles; renderers for apps outside the bar

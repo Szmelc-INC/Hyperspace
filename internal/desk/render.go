@@ -38,6 +38,7 @@ func (d *Desk) Render(parts ...string) ([]Output, error) {
 			return nil, err
 		}
 		out = append(out, ThemeOutputs(t, d.readLive("hypr", "hyprlock/colors.conf"))...)
+		out = append(out, d.PatchOutputs()...)
 	}
 	if all || want[PartWall] {
 		out = append(out, Output{"hypr", "hyprpaper.conf", d.RenderHyprpaper()})
@@ -104,6 +105,16 @@ func ThemeOutputs(t *Theme, hyprlockOld string) []Output {
 		{"hypr", "hyprlock/colors.conf", HyprlockColors(t, hyprlockOld)},
 		{"kitty", "colors.conf", KittyColors(t)},
 		{"kitty", "diff.conf", KittyDiff(t)},
+		{"tmux", "colors.conf", TmuxColors(t)},
+		{"mpv", "colors.conf", MpvColors(t)},
+		{"mpv", "script-opts/osc.conf", MpvOSC(t)},
+		{"mpv", "script-opts/console.conf", MpvConsole(t)},
+		{"featherpad", "fp_dark_syntax_colors.conf", FeatherpadSyntax(t)},
+		{"gtk3", "hyperspace.css", GTK3Colors(t)},
+		{"gtk4", "hyperspace.css", GTK4Colors(t)},
+		{"qt5ct", "colors/hyperspace.conf", QtColors(t)},
+		{"qt6ct", "colors/hyperspace.conf", QtColors(t)},
+		{"btop", "themes/hyperspace.theme", BtopTheme(t)},
 	}
 }
 
