@@ -152,6 +152,8 @@ for l in "$ROOT"/config/waybar/layouts/*.jsonc "$ROOT"/config/waybar/modules.jso
   sed 's#^ *//.*##' "$l" | python3 -c 'import json,sys; json.load(sys.stdin)' || fail "jsonc $l"
 done
 ok "waybar layouts are valid JSON"
+for l in "$ROOT"/config/waybar/layouts/*.jsonc; do grep -q '"custom/hyperspace"\|"group/desk"' "$l" || fail "no panel button in $l"; done
+ok "every bar layout has the panel button"
 hs notify set global.timeout 5 >/dev/null && grep -q 'timeout = 5' "$C/dunst/dunstrc.d/20-hyperspace.conf" && ok "notify set" || fail "notify set"
 hs notify unset global.timeout >/dev/null && ! grep -q 'timeout' "$C/dunst/dunstrc.d/20-hyperspace.conf" && ok "notify unset" || fail "notify unset"
 hs notify waybar | python3 -c 'import json,sys; assert json.load(sys.stdin)["class"]=="off"' && ok "notify waybar json" || fail "notify waybar"
