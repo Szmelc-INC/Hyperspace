@@ -147,7 +147,7 @@ hyperspace theme set accent '#105c5c'                  # edits the active theme 
 hyperspace theme from-image ~/Pictures/Wallpapers/x.png  # matugen → theme "wallpaper"
 hyperspace wall set ~/Videos/loop.mp4 --monitor DP-2   # video on one monitor (mpvpaper)
 hyperspace wall set ~/Pictures/Wallpapers --fit cover  # folder = slideshow on all monitors
-hyperspace desk set wall.*.timeout 300                 # slide interval
+hyperspace desk set 'wall.*.timeout' 300                # slide interval
 hyperspace wall pick                                   # rofi grid with thumbnails
 hyperspace notify toggle                               # do not disturb
 hyperspace notify set urgency_low.timeout 3            # dunst setting, reloaded live

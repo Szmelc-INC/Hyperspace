@@ -151,10 +151,10 @@ func DunstColors(t *Theme) string {
 	q := func(role string, mul float64) string { return `"#` + Hex8(t.Get(role), mul) + `"` }
 	var b strings.Builder
 	b.WriteString(header("#", what(t)) + "\n")
-	fmt.Fprintf(&b, "[global]\n    frame_color = %s\n    separator_color = frame\n    highlight = %s\n\n", q("line", 1), q("accent_text", 1))
-	fmt.Fprintf(&b, "[urgency_low]\n    background = %s\n    foreground = %s\n    frame_color = %s\n\n", q("bg_alt", op), q("fg", 1), q("line", 1))
-	fmt.Fprintf(&b, "[urgency_normal]\n    background = %s\n    foreground = %s\n    frame_color = %s\n\n", q("bg", op), q("fg", 1), q("accent_text", 1))
-	fmt.Fprintf(&b, "[urgency_critical]\n    background = %s\n    foreground = %s\n    frame_color = %s\n", q("danger", 1), q("on_danger", 1), q("danger", 1))
+	fmt.Fprintf(&b, "[global]\n    frame_color = %s\n    separator_color = frame\n\n", q("line", 1))
+	fmt.Fprintf(&b, "[urgency_low]\n    background = %s\n    foreground = %s\n    frame_color = %s\n    highlight = %s\n\n", q("bg_alt", op), q("fg", 1), q("line", 1), q("accent_text", 1))
+	fmt.Fprintf(&b, "[urgency_normal]\n    background = %s\n    foreground = %s\n    frame_color = %s\n    highlight = %s\n\n", q("bg", op), q("fg", 1), q("accent_text", 1), q("accent_text", 1))
+	fmt.Fprintf(&b, "[urgency_critical]\n    background = %s\n    foreground = %s\n    frame_color = %s\n    highlight = %s\n", q("danger", 1), q("on_danger", 1), q("danger", 1), q("on_danger", 1))
 	return b.String()
 }
 

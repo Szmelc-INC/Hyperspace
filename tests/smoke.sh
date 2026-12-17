@@ -179,6 +179,10 @@ if hs desk set bogus 1 2>/dev/null; then fail "desk set accepts unknown keys"; f
 ok "desk set rejects unknown keys"
 echo garbage > "$C/waybar/colors.css"
 hs -y install waybar >/dev/null && grep -q 'theme "szmelc"' "$C/waybar/colors.css" && ok "install re-renders from the state" || fail "install re-renders"
+hs -y theme use nord >/dev/null && hs -y profile save look >/dev/null && hs -y theme use szmelc >/dev/null
+hs -y profile apply look >/dev/null && [ "$(hs desk get theme)" = nord ] && grep -q 'theme "nord"' "$C/waybar/colors.css" \
+  && ok "profiles carry the desktop state" || fail "profiles carry the desktop state"
+hs -y theme use szmelc >/dev/null
 if hs menu 2>/dev/null; then fail "menu ran in a sandbox"; fi
 ok "menus refuse to run in a sandbox"
 "$HS" --home "$SBX" __complete themes | grep -qx szmelc && "$HS" __complete fits | grep -qx cover && ok "__complete desktop kinds" || fail "__complete desktop kinds"

@@ -24,6 +24,7 @@
     border-a:      #3333ffee;
     border-b:      #00ff9999;
     border-inactive: #595959aa;
+    shadow:        #031111ee;
     bg-trans:      #1e1e2ef5;
 
     /* names used by the menus and older themes */

@@ -23,6 +23,7 @@
 @define-color border_a         rgba(51, 51, 255, 0.93);
 @define-color border_b         rgba(0, 255, 153, 0.6);
 @define-color border_inactive  rgba(89, 89, 89, 0.67);
+@define-color shadow           rgba(3, 17, 17, 0.93);
 
 /* derived */
 @define-color bar_bg           rgba(30, 30, 46, 0.4);
