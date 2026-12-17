@@ -1,0 +1,42 @@
+/* Hyperspace control panel ('hyperspace menu'): list with icons.
+   Colors: ~/.config/rofi/colors.rasi (rendered from the active theme). */
+@import "~/.config/rofi/themes/hyperspace.rasi"
+
+configuration {
+    show-icons:     true;
+    hover-select:   true;
+    me-select-entry: "MousePrimary";
+    me-accept-entry: "!MousePrimary";
+}
+
+* {
+    font: "JetBrainsMono Nerd Font 13";
+}
+
+window {
+    width: 560px;
+    border-radius: 10;
+}
+
+inputbar {
+    children: [ prompt, entry ];
+}
+
+listview {
+    lines: 9;
+    fixed-height: false;
+    scrollbar: false;
+}
+
+element {
+    padding: 7 10;
+}
+
+element-icon {
+    size: 28px;
+    margin: 0 10 0 0;
+}
+
+element-text {
+    vertical-align: 0.5;
+}

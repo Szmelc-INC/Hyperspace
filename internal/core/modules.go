@@ -201,6 +201,10 @@ func (e *Env) Status(src Source, m Module) ModStatus {
 	base, dst := src.Path(m), e.Target(m)
 	for _, rel := range ListFiles(base, false) {
 		s, d := Pair(base, dst, rel)
+		if skipGenerated(m, rel, d) {
+			st.OK++
+			continue
+		}
 		switch FileState(s, d) {
 		case StOK:
 			st.OK++
@@ -225,6 +229,9 @@ func (e *Env) Untracked(src Source, m Module) []string {
 	base := src.Path(m)
 	var out []string
 	for _, rel := range ListFiles(e.Target(m), true) {
+		if IsGenerated(m, rel) {
+			continue
+		}
 		if _, err := os.Lstat(filepath.Join(base, rel)); err != nil {
 			out = append(out, rel)
 		}

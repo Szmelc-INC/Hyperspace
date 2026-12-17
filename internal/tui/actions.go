@@ -821,6 +821,9 @@ func (m *model) applyProfile(name string, switching bool) tea.Cmd {
 		} else {
 			id, n, err = m.env.ApplyProfile(name, nil)
 		}
+		if err == nil {
+			cli.RerenderDesk(m.env, mods)
+		}
 		if err == nil && m.env.Opt.AutoReload {
 			for _, mod := range mods {
 				m.env.Reload(mod)
@@ -994,6 +997,8 @@ func (m *model) runPalette(cmd, arg string) tea.Cmd {
 	case "reload":
 		m.reload()
 		return act("reloaded from disk", nil)
+	case "theme", "preset", "bar", "wall", "dnd", "panel":
+		return m.deskCmd(cmd, arg)
 	case "help":
 		m.modal = newTextModal("Help — "+tabTitles[m.tab], tabHelp(m.tab))
 	case "keys":

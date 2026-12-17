@@ -1,0 +1,112 @@
+/* Hyperspace: the midnight layout, colored by the active Hyperspace theme
+   (~/.config/rofi/colors.rasi). Used by config.rasi for drun/run/window/ssh. */
+@import "~/.config/rofi/colors.rasi"
+
+* {
+    background-color:  transparent;
+    color:             @fg;
+    font:              "JetBrainsMono Nerd Font 14";
+    margin: 1;
+}
+
+window {
+    background-color: @bg-trans;
+    border: 2;
+    border-color: @accent-text;
+    border-radius: 8;
+    padding: 8;
+    width: 50ch;
+}
+
+mainbox {
+    background-color: transparent;
+    border-radius: 5;
+    padding: 6;
+}
+
+entry, inputbar {
+    background-color: @bg-alt;
+    color: @fg;
+    border-radius: 4;
+    border: 1;
+    border-color: @line;
+    margin: 0 0 8 0;
+    padding: 6 9;
+}
+
+prompt {
+    color: @accent-text;
+}
+
+entry {
+    placeholder-color: @fg-dim;
+    border: 0;
+    margin: 0;
+    padding: 0 0 0 6;
+}
+
+listview {
+    background-color: transparent;
+    border-radius: 5;
+    spacing: 6;
+    padding: 4;
+    color: @fg;
+}
+
+element {
+    background-color: transparent;
+    color: @fg;
+    border-radius: 4;
+    padding: 5 9;
+}
+
+element-text, element-icon {
+    background-color: inherit;
+    text-color: inherit;
+}
+
+element selected {
+    background-color: @accent;
+    color: @on-accent;
+    border-radius: 4;
+}
+
+element-icon {
+    size: 1.1em;
+    margin: 0 6 0 0;
+}
+
+scrollbar {
+    width: 5;
+    handle-color: @accent-text;
+    border-radius: 4;
+}
+
+message {
+    background-color: @bg-alt;
+    border-radius: 4;
+    border: 1;
+    border-color: @line;
+    padding: 3;
+}
+
+textbox {
+    text-color: @accent-text;
+}
+
+mode-switcher {
+    width: 28ch;
+    padding: 8px 4px;
+    background-color: @bg-alt;
+    border-radius: 4;
+}
+
+button {
+    padding: 6px 8px;
+    text-color: @fg-dim;
+}
+
+button selected {
+    background-color: @accent;
+    text-color: @on-accent;
+}

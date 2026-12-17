@@ -183,6 +183,12 @@ func (e *Env) SaveProfile(name, note, from string, mods []Module, overwrite bool
 			}
 		}
 	}
+	if deskSrc := e.profileDeskSource(from); deskSrc != "" {
+		if err := copyDesk(deskSrc, filepath.Join(tmp, "desk")); err != nil {
+			os.RemoveAll(tmp)
+			return Profile{}, err
+		}
+	}
 	now := time.Now().Format(time.RFC3339)
 	p := Profile{Name: name, Note: note, Created: now, Updated: now, Modules: names, Origin: from}
 	if prev.Created != "" {
@@ -232,6 +238,19 @@ func (e *Env) ApplyProfile(name string, only []Module) (string, int, error) {
 		mods = only
 	}
 	ops := e.Plan(src, mods, false)
+	deskDir := filepath.Join(src.Dir, "desk")
+	full := len(only) == 0 || len(only) >= len(Modules)
+	if full && isDir(deskDir) {
+		// the desktop state (theme, bar, wallpapers, dunst settings) and the
+		// user themes it may point at travel with the profile
+		for _, rel := range ListFiles(deskDir, false) {
+			s, d := Pair(deskDir, e.DeskDir(), rel)
+			if FileState(s, d) == StOK {
+				continue
+			}
+			ops = append(ops, FileOp{Module{Name: "desktop"}, rel, FileState(s, d), s, d})
+		}
+	}
 	id, err := e.Apply(ops, false, "apply profile "+name)
 	if err != nil {
 		return id, 0, err
@@ -390,4 +409,38 @@ func (e *Env) ImportProfile(archive, as string) (string, error) {
 	p, _ := e.GetProfile(name)
 	p.Name, p.Origin = name, "import"
 	return name, e.writeMeta(p)
+}
+
+// profileDeskSource is where a profile save takes the desktop state from.
+func (e *Env) profileDeskSource(from string) string {
+	switch {
+	case from == "live":
+		return e.DeskDir()
+	case strings.HasPrefix(from, "profile:"):
+		return filepath.Join(e.ProfileDir(strings.TrimPrefix(from, "profile:")), "desk")
+	}
+	return ""
+}
+
+// copyDesk copies desktop.conf and user themes (not presets: they are a
+// library shared by every profile).
+func copyDesk(src, dst string) error {
+	var files []string
+	if _, err := os.Stat(filepath.Join(src, "desktop.conf")); err == nil {
+		files = append(files, "desktop.conf")
+	}
+	themes, _ := filepath.Glob(filepath.Join(src, "themes", "*.conf"))
+	for _, t := range themes {
+		files = append(files, filepath.Join("themes", filepath.Base(t)))
+	}
+	for _, rel := range files {
+		d := filepath.Join(dst, rel)
+		if err := os.MkdirAll(filepath.Dir(d), 0o755); err != nil {
+			return err
+		}
+		if err := CopyFile(filepath.Join(src, rel), d); err != nil {
+			return err
+		}
+	}
+	return nil
 }

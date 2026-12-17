@@ -30,6 +30,9 @@ func (e *Env) Plan(src Source, mods []Module, link bool) []FileOp {
 		base, dst := src.Path(m), e.Target(m)
 		for _, rel := range ListFiles(base, false) {
 			s, d := Pair(base, dst, rel)
+			if skipGenerated(m, rel, d) {
+				continue
+			}
 			st := FileState(s, d)
 			if (link && st == StLinked) || (!link && st == StOK) {
 				continue
@@ -133,6 +136,9 @@ func (e *Env) SyncOps(src Source, mods []Module) []FileOp {
 		base, dst := src.Path(m), e.Target(m)
 		for _, rel := range ListFiles(base, false) {
 			s, d := Pair(base, dst, rel)
+			if IsGenerated(m, rel) {
+				continue
+			}
 			if FileState(s, d) == StModified {
 				ops = append(ops, FileOp{m, rel, StModified, s, d})
 			}
@@ -172,7 +178,7 @@ func (e *Env) ModuleDiff(src Source, m Module, color bool) string {
 	base, dst := src.Path(m), e.Target(m)
 	for _, rel := range ListFiles(base, false) {
 		s, d := Pair(base, dst, rel)
-		if FileState(s, d) != StModified {
+		if skipGenerated(m, rel, d) || FileState(s, d) != StModified {
 			continue
 		}
 		label := src.Name + ":" + m.Name

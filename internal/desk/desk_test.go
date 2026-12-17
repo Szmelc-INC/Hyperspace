@@ -1,0 +1,282 @@
+package desk
+
+import (
+	"os"
+	"path/filepath"
+	"strings"
+	"testing"
+
+	"github.com/sernik77/hyperspace/internal/core"
+	"github.com/sernik77/hyperspace/internal/hypr"
+	L "github.com/sernik77/hyperspace/internal/luadata"
+)
+
+func repoRoot(t *testing.T) string {
+	r, err := filepath.Abs("../..")
+	if err != nil {
+		t.Fatal(err)
+	}
+	return r
+}
+
+// repoEnv maps module targets onto the repo's config/ tree, so renders land
+// on the files the repo ships.
+func repoEnv(t *testing.T) *core.Env {
+	root := repoRoot(t)
+	return &core.Env{Root: root, Home: "/home/user", CfgBase: filepath.Join(root, "config"),
+		State: t.TempDir(), Data: t.TempDir(), Sandbox: true}
+}
+
+func sandboxEnv(t *testing.T) *core.Env {
+	home := t.TempDir()
+	return &core.Env{Root: repoRoot(t), Home: home, CfgBase: filepath.Join(home, ".config"),
+		State: filepath.Join(home, ".local/state/hyperspace"), Data: filepath.Join(home, ".local/share/hyperspace"), Sandbox: true}
+}
+
+func TestKVKeepsComments(t *testing.T) {
+	src := "# head\ntheme = midnight   # note\n\nwall.* = \"~/a b.png\"\ncolor = #112233\n"
+	kv := ParseKV("x", src)
+	if v, _ := kv.Get("theme"); v != "midnight" {
+		t.Fatalf("theme = %q", v)
+	}
+	if v, _ := kv.Get("color"); v != "#112233" {
+		t.Fatalf("color = %q", v)
+	}
+	if v, _ := kv.Get("wall.*"); v != "~/a b.png" {
+		t.Fatalf("wall = %q", v)
+	}
+	kv.Set("theme", "szmelc")
+	kv.Set("bar", "full")
+	kv.Unset("color")
+	want := "# head\ntheme = szmelc\n\nwall.* = ~/a b.png\nbar = full\n"
+	if got := kv.String(); got != want {
+		t.Fatalf("got:\n%s\nwant:\n%s", got, want)
+	}
+	if v := ParseKV("x", "k = \" pad\"\n"); v.String() != "k = \" pad\"\n" {
+		t.Fatalf("quoting lost: %q", v.String())
+	}
+}
+
+func TestBuiltinThemesValid(t *testing.T) {
+	e := sandboxEnv(t)
+	ts := Themes(e)
+	if len(ts) < 5 {
+		t.Fatalf("only %d themes", len(ts))
+	}
+	for _, th := range ts {
+		if _, err := ParseTheme(th.Path, "builtin"); err != nil {
+			t.Error(err)
+		}
+		for _, r := range Roles {
+			if r.Name == "shadow" {
+				continue
+			}
+			if th.Get(r.Name) == "" {
+				t.Errorf("%s: role %s resolves to nothing", th.Name, r.Name)
+			}
+		}
+	}
+}
+
+func TestColorFormats(t *testing.T) {
+	if got := HyprRGBA("#3333ffee"); got != "rgba(3333ffee)" {
+		t.Error(got)
+	}
+	if got := HyprARGB("#031111ee"); got != "0xee031111" {
+		t.Error(got)
+	}
+	if got := CSS("#1e1e2e", 0.4); got != "rgba(30, 30, 46, 0.4)" {
+		t.Error(got)
+	}
+	if got := CSS("#1e1e2e", 1); got != "#1e1e2e" {
+		t.Error(got)
+	}
+	if got := Hex8("#fff", 0.5); got != "ffffff80" {
+		t.Error(got)
+	}
+	th := &Theme{Raw: map[string]string{"bg": "#000000", "fg": "#ffffff", "accent": "#7fffd4"}}
+	if th.Get("on_accent") != "#000000" || th.Get("on_danger") != "#ffffff" {
+		t.Errorf("auto contrast: %s %s", th.Get("on_accent"), th.Get("on_danger"))
+	}
+}
+
+// The repo ships the default renders; they must match the renderer so a
+// fresh tree and a fresh render agree. UPDATE_GOLDEN=1 rewrites them.
+func TestRepoRendersAreCurrent(t *testing.T) {
+	e := repoEnv(t)
+	d, err := Open(e)
+	if err != nil {
+		t.Fatal(err)
+	}
+	outs, err := d.Render()
+	if err != nil {
+		t.Fatal(err)
+	}
+	seen := map[string]bool{}
+	for _, o := range outs {
+		seen[o.Module+"/"+o.Rel] = true
+		path := filepath.Join(e.CfgBase, o.Module, o.Rel)
+		if os.Getenv("UPDATE_GOLDEN") != "" {
+			if err := WriteFile(path, o.Content); err != nil {
+				t.Fatal(err)
+			}
+			continue
+		}
+		b, err := os.ReadFile(path)
+		if err != nil || string(b) != o.Content {
+			t.Errorf("%s/%s is stale: run UPDATE_GOLDEN=1 go test ./internal/desk", o.Module, o.Rel)
+		}
+	}
+	for mod, rels := range core.Generated {
+		for _, rel := range rels {
+			if !seen[mod+"/"+rel] {
+				t.Errorf("core.Generated lists %s/%s but nothing renders it", mod, rel)
+			}
+		}
+	}
+}
+
+// Applying the default theme to the shipped Hyprland config changes nothing.
+func TestDefaultThemeMatchesHyprSettings(t *testing.T) {
+	e := repoEnv(t)
+	th, err := LoadTheme(e, Defaults["theme"])
+	if err != nil {
+		t.Fatal(err)
+	}
+	cfg, err := hypr.Load(filepath.Join(e.CfgBase, "hypr"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for path, lit := range HyprSettings(th) {
+		v, err := L.ParseValue(lit)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if cur := cfg.GetSetting(path); cur == nil || !L.Equal(cur, v) {
+			t.Errorf("%s: theme %s, settings.lua %s", path, L.Inline(v), L.Inline(cur))
+		}
+	}
+}
+
+func TestWallsAndHyprpaper(t *testing.T) {
+	e := sandboxEnv(t)
+	walls := filepath.Join(e.Home, "Pictures", "Wallpapers")
+	os.MkdirAll(filepath.Join(walls, "slides"), 0o755)
+	for _, f := range []string{"a.png", "b.mp4", "c.gif", "page.html", "slides/x.jpg"} {
+		os.WriteFile(filepath.Join(walls, f), []byte("x"), 0o644)
+	}
+	d, _ := Open(e)
+	if err := d.SetWall("all", filepath.Join(walls, "a.png")); err != nil {
+		t.Fatal(err)
+	}
+	if err := d.SetWall("DP-2", filepath.Join(walls, "b.mp4")); err != nil {
+		t.Fatal(err)
+	}
+	if err := d.SetWall("DP-3", filepath.Join(walls, "slides")); err != nil {
+		t.Fatal(err)
+	}
+	d.Set("wall.DP-3.timeout", "300")
+	os.WriteFile(filepath.Join(walls, "a,b.png"), []byte("x"), 0o644)
+	if err := d.SetWall("DP-1", filepath.Join(walls, "a,b.png")); err == nil {
+		t.Error("comma in path accepted")
+	}
+	if err := d.SetWall("DP-1", filepath.Join(walls, "page.html")); err == nil {
+		t.Error("html accepted as wallpaper")
+	}
+	if w, _ := d.WallFor("DP-9"); w.Monitor != "*" || w.Kind != KindImage {
+		t.Errorf("fallback: %+v", w)
+	}
+	if w, _ := d.WallFor("DP-2"); w.Kind != KindVideo {
+		t.Errorf("video: %+v", w)
+	}
+	conf := d.RenderHyprpaper()
+	if strings.Contains(conf, "b.mp4") {
+		t.Error("video in hyprpaper.conf")
+	}
+	for _, want := range []string{"monitor = \n    path = ~/Pictures/Wallpapers/a.png", "monitor = DP-3", "timeout = 300", "splash = false"} {
+		if !strings.Contains(conf, want) {
+			t.Errorf("hyprpaper.conf lacks %q:\n%s", want, conf)
+		}
+	}
+	lib := d.Library("")
+	if len(lib) != 5 {
+		t.Errorf("library: %v", lib)
+	}
+	if v := d.Library(KindVideo); len(v) != 2 {
+		t.Errorf("videos: %v", v)
+	}
+	if !d.ClearWall("DP-3") || d.Get("wall.DP-3.timeout") != "" {
+		t.Error("clear left options behind")
+	}
+}
+
+func TestPresetsAndFavs(t *testing.T) {
+	e := sandboxEnv(t)
+	d, _ := Open(e)
+	d.Set("theme", "nord")
+	d.Set("dunst.global.timeout", "3")
+	if _, err := d.SavePreset("mine", "test", []string{"theme", "dunst"}, false); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := d.SavePreset("mine", "", nil, false); err == nil {
+		t.Error("overwrite without -y")
+	}
+	d.Set("theme", "szmelc")
+	d.Unset("dunst.global.timeout")
+	d.Set("dunst.global.width", "500")
+	p, err := GetPreset(e, "mine")
+	if err != nil {
+		t.Fatal(err)
+	}
+	parts := d.ApplyPreset(p)
+	if d.Get("theme") != "nord" || d.Get("dunst.global.timeout") != "3" || d.Get("dunst.global.width") != "" {
+		t.Errorf("after apply: theme=%s timeout=%s width=%s", d.Get("theme"), d.Get("dunst.global.timeout"), d.Get("dunst.global.width"))
+	}
+	if strings.Join(parts, ",") != "theme,dunst" {
+		t.Errorf("parts %v", parts)
+	}
+	for _, bp := range Presets(e) {
+		for _, k := range bp.Keys {
+			if ValidKey(k) != nil {
+				t.Errorf("preset %s: bad key %s", bp.Name, k)
+			}
+		}
+		if th, ok := bp.Values["theme"]; ok {
+			if _, err := LoadTheme(e, th); err != nil {
+				t.Errorf("preset %s: %v", bp.Name, err)
+			}
+		}
+	}
+
+	if len(d.Favs()) != len(DefaultFavs) {
+		t.Fatal("defaults")
+	}
+	if err := d.AddFav(Fav{ID: "btop", Cmd: "kitty -e btop"}); err != nil {
+		t.Fatal(err)
+	}
+	if n := len(d.Favs()); n != len(DefaultFavs)+1 {
+		t.Errorf("favs after add: %d", n)
+	}
+	if err := d.RemoveFav("files"); err != nil {
+		t.Fatal(err)
+	}
+	if err := d.RemoveFav("nope"); err == nil {
+		t.Error("removed a missing favorite")
+	}
+	s := d.RenderDunstSettings()
+	if !strings.Contains(s, "[global]\n    timeout = 3") {
+		t.Errorf("dunst drop-in:\n%s", s)
+	}
+}
+
+func TestHyprlockKeepsVariables(t *testing.T) {
+	th := &Theme{Name: "x", Raw: map[string]string{"bg": "#000000", "fg": "#ffffff", "accent": "#105c5c"}}
+	old := "$text_color = rgba(ffffffff)\n$font_family = Fira Sans\n$background_image = ~/x.png\n"
+	got := HyprlockColors(th, old)
+	if !strings.Contains(got, "$font_family = Fira Sans") || !strings.Contains(got, "$background_image = ~/x.png") {
+		t.Errorf("lost variables:\n%s", got)
+	}
+	if strings.Count(got, "$text_color") != 1 {
+		t.Errorf("duplicated color:\n%s", got)
+	}
+}

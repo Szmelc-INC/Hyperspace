@@ -33,7 +33,7 @@ hl.on("hyprland.start", function()
     hl.exec_cmd("dbus-update-activation-environment --systemd WAYLAND_DISPLAY XDG_CURRENT_DESKTOP DBUS_SESSION_BUS_ADDRESS")
     hl.exec_cmd("systemctl --user start graphical-session.target || true")
     hl.exec_cmd("waybar & dunst")
-    hl.exec_cmd("hyprpaper")
+    hl.exec_cmd("hyperspace wall restore || hyprpaper")
     hl.exec_cmd("/usr/lib/polkit-gnome/polkit-gnome-authentication-agent-1")
     -- xdg-desktop-portal-hyprland is D-Bus activated; no manual start needed
 end)
@@ -216,6 +216,11 @@ hl.bind("ALT + F1", hl.dsp.exec_cmd("ocr"))
 
 -- Copy / paste
 hl.bind(mainMod .. " + SHIFT + V", hl.dsp.exec_cmd("~/.local/bin/clip pick"))  -- clipboard history (cliphist + fuzzel)
+hl.bind(mainMod .. " + H", hl.dsp.exec_cmd("hyperspace menu"))
+hl.bind(mainMod .. " + SHIFT + W", hl.dsp.exec_cmd("hyperspace menu wall"))
+hl.bind(mainMod .. " + N", hl.dsp.exec_cmd("hyperspace notify toggle"))
+hl.bind(mainMod .. " + SHIFT + N", hl.dsp.exec_cmd("hyperspace menu notify"))
+hl.bind("CTRL + grave", hl.dsp.exec_cmd("dunstctl history-pop"))
 
 -- Multimedia keys for volume and LCD brightness
 hl.bind("XF86AudioRaiseVolume",  hl.dsp.exec_cmd("wpctl set-volume -l 1 @DEFAULT_AUDIO_SINK@ 5%+"), { locked = true, repeating = true })

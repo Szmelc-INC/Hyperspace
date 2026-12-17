@@ -403,6 +403,9 @@ var paletteCmds = []paletteCmd{
 	{"backup", "snapshot every live module: backup [label]"}, {"prune", "keep the newest N snapshots: prune [N]"},
 	{"doctor", "check programs, Hyprland and paths"}, {"user", "open user.lua in $EDITOR"},
 	{"edit-file", "open a data file in $EDITOR: edit-file binds"},
+	{"theme", "color theme for every component: theme <name>"}, {"preset", "apply a desktop preset: preset <name>"},
+	{"bar", "waybar layout: bar <full|minimal|classic|…>"}, {"wall", "wallpaper for all monitors: wall <file|folder|random>"},
+	{"dnd", "toggle do not disturb (dunst)"}, {"panel", "open the rofi panel: panel [hub|theme|wall|…]"},
 	{"all", "Settings: show every Hyprland option"}, {"reload", "re-read everything from disk"},
 	{"help", "help for the current tab"}, {"keys", "key bindings"}, {"quit", "leave hyperspace"},
 }

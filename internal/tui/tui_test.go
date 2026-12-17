@@ -243,3 +243,24 @@ func TestModalsAndHelp(t *testing.T) {
 		t.Fatal("palette does not filter")
 	}
 }
+
+func TestPaletteTheme(t *testing.T) {
+	m := sandbox(t)
+	keys(m, ":")
+	typeText(m, "theme szmelc")
+	keys(m, "enter")
+	css := filepath.Join(m.env.CfgBase, "waybar", "colors.css")
+	b, err := os.ReadFile(css)
+	if err != nil || !strings.Contains(string(b), `theme "szmelc"`) {
+		t.Fatalf("waybar colors not rendered: %v %.120s", err, b)
+	}
+	if s := read(t, m, "settings.lua"); !strings.Contains(s, "rgba(1f8a8aee)") {
+		t.Fatal("Hyprland borders not themed")
+	}
+	keys(m, ":")
+	typeText(m, "bar nope")
+	keys(m, "enter")
+	if !strings.Contains(m.View(), "unknown bar layout") {
+		t.Fatal("bad layout not reported")
+	}
+}

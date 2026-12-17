@@ -18,4 +18,4 @@ configuration {
     normalize-match: true;
     cycle: true;
 }
-@theme "~/.config/rofi/themes/midnight.rasi"
+@theme "~/.config/rofi/themes/hyperspace.rasi"

@@ -155,6 +155,11 @@ func cmdInstall(c *Ctx, args []string) error {
 	ops := c.Env.Plan(src, mods, link)
 	if len(ops) == 0 {
 		ui.Info("%s everything already matches", ui.BadgeOK("nothing to install"))
+		if rep, err := RerenderDesk(c.Env, mods); err != nil {
+			ui.Warn("desktop render: %v", err)
+		} else if len(rep.Written) > 0 {
+			ui.Info("  %s %d include file(s) from the desktop state", ui.Dim("rendered"), len(rep.Written))
+		}
 		return nil
 	}
 	ui.Info("%s (%s, from %s) → %d file(s):", ui.Acc("install"), c.Opt.Mode, src.Name, len(ops))
@@ -173,6 +178,11 @@ func cmdInstall(c *Ctx, args []string) error {
 	}
 	if id != "" {
 		ui.Info("%s %s", ui.Dim("backup:"), id)
+	}
+	if rep, err := RerenderDesk(c.Env, mods); err != nil {
+		ui.Warn("desktop render: %v", err)
+	} else if len(rep.Written) > 0 {
+		ui.Info("  %s %d include file(s) from the desktop state", ui.Dim("rendered"), len(rep.Written))
 	}
 	ui.Info("%s run 'hyperspace reload' to apply", ui.BadgeOK("done"))
 	return nil

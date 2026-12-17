@@ -3,6 +3,14 @@
 _hyperspace() {
   local -a cmds
   cmds=(
+    'theme:Color themes for every component at once'
+    'wall:Wallpapers per monitor  images, slideshows, videos, gifs'
+    'notify:Notifications  do not disturb, history, dunst settings'
+    'bar:Waybar layouts'
+    'fav:Favorites for the rofi panel'
+    'preset:Saved looks  theme + bar + wallpapers + notification settings'
+    'menu:Rofi control panel (favorites, presets, themes, wallpapers …)'
+    'desk:Desktop state file (all theme/wall/bar/notify/fav keys)'
     'list:List modules and where they install'
     'status:Compare the source (repo or --from profile) with live configs'
     'diff:Unified diff source → live'
@@ -43,6 +51,9 @@ _hyperspace() {
     '(-m --note)'{-m,--note}'[Note for profile/session/snapshot]:text: ' \
     '(-d --desc)'{-d,--desc}'[Description for binds and other entries]:text: ' \
     '(-o --opts)'{-o,--opts}'[Bind options, e.g. locked,repeating]:list: ' \
+    '(-M --monitor)'{-M,--monitor}'[Monitor for wall/menu commands (default  all)]:name: ' \
+    '--fit[Wallpaper fit  cover|contain|tile|fill]:mode: ' \
+    '--icon[Icon name or image path for favorites]:name: ' \
     '--no-verify[Skip Hyprland --verify-config before writing]' \
     '--no-reload[Do not reload Hyprland after changes]' \
     '--root[Hyperspace tree (default  autodetect)]:dir:_files -/' \
@@ -58,6 +69,84 @@ _hyperspace() {
     cmd) _describe command cmds ;;
     args)
       case $words[1] in
+        theme)
+          if (( CURRENT == 2 )); then
+            local -a subs; subs=('show:Roles and colors of the active (or named) theme (--json)' 'list:Themes with a color preview (--json)' 'use:Switch theme and apply it everywhere' 'apply:Re-render the active theme and reload' 'set:Change one role of the active theme' 'new:Create a user theme from the active (or base) theme' 'edit:Open a theme in $EDITOR (copies a built-in first), then apply' 'from-image:Generate a theme from an image with matugen' 'rm:Delete a user theme' 'roles:Every role, its fallback and what uses it' )
+            _describe action subs
+          else
+            case $words[2] in
+              show) local -a vals; vals=(${(f)"$(hyperspace __complete themes 2>/dev/null)"}); compadd -a vals ;;
+              use) local -a vals; vals=(${(f)"$(hyperspace __complete themes 2>/dev/null)"}); compadd -a vals ;;
+              set) compadd -- 'bg' 'bg_alt' 'surface' 'line' 'fg' 'fg_dim' 'accent' 'on_accent' 'accent_text' 'accent_alt' 'highlight' 'on_highlight' 'danger' 'on_danger' 'danger_text' 'warn' 'ok' 'border_a' 'border_b' 'border_inactive' 'shadow' 'opacity' 'bar_opacity' 'border_angle' ;;
+              new) local -a vals; vals=(${(f)"$(hyperspace __complete themes 2>/dev/null)"}); compadd -a vals ;;
+              edit) local -a vals; vals=(${(f)"$(hyperspace __complete themes 2>/dev/null)"}); compadd -a vals ;;
+              from-image) _files ;;
+              rm) local -a vals; vals=(${(f)"$(hyperspace __complete themes 2>/dev/null)"}); compadd -a vals ;;
+            esac
+          fi ;;
+        wall)
+          if (( CURRENT == 2 )); then
+            local -a subs; subs=('show:Monitors and what they show (--json)' 'set:Assign (--monitor, --fit) and show it' 'pick:Pick with rofi (thumbnails; --monitor or asks)' 'random:Random file from the wallpaper folders' 'clear:Remove the assignment of --monitor (or the fallback)' 'list:Files in the wallpaper folders (--json)' 'restore:Start hyprpaper/mpvpaper from the state (autostart)' 'stop:Stop video wallpapers' )
+            _describe action subs
+          else
+            case $words[2] in
+              set) _files ;;
+              random) compadd -- 'image' 'video' ;;
+              list) compadd -- 'image' 'video' ;;
+            esac
+          fi ;;
+        notify)
+          if (( CURRENT == 2 )); then
+            local -a subs; subs=('status:Paused, waiting, history counts (--json)' 'pause:Do not disturb on' 'resume:Do not disturb off (waiting notifications appear)' 'toggle:Toggle do not disturb' 'history:Notification history (--json)' 'pick:Browse history in rofi; the choice is shown again' 'pop:Show the last notification again' 'close:Close the newest (or all) open notifications' 'clear:Delete the history' 'test:Send sample notifications' 'set:Set a dunst setting and reload' 'get:Show dunst settings from the state' 'unset:Remove a dunst setting' 'rules:dunst rules and whether they are on (--json)' 'rule:Switch a rule at runtime' 'waybar:JSON for waybars custom/notifications module' )
+            _describe action subs
+          else
+            case $words[2] in
+              test) compadd -- 'low' 'normal' 'critical' 'all' ;;
+            esac
+          fi ;;
+        bar)
+          if (( CURRENT == 2 )); then
+            local -a subs; subs=('show:Active layout and the available ones' 'use:Switch layout and reload waybar' 'edit:Open a layout in $EDITOR, then re-render' 'reload:Re-render and reload waybar' )
+            _describe action subs
+          else
+            case $words[2] in
+              use) local -a vals; vals=(${(f)"$(hyperspace __complete bars 2>/dev/null)"}); compadd -a vals ;;
+              edit) local -a vals; vals=(${(f)"$(hyperspace __complete bars 2>/dev/null)"}); compadd -a vals ;;
+            esac
+          fi ;;
+        fav)
+          if (( CURRENT == 2 )); then
+            local -a subs; subs=('list:Favorites (--json)' 'add:Add or replace (-d label, --icon name)' 'rm:Remove' 'run:Start it' )
+            _describe action subs
+          else
+            case $words[2] in
+              add) local -a vals; vals=(${(f)"$(hyperspace __complete none 2>/dev/null)"}); compadd -a vals ;;
+              rm) local -a vals; vals=(${(f)"$(hyperspace __complete favs 2>/dev/null)"}); compadd -a vals ;;
+              run) local -a vals; vals=(${(f)"$(hyperspace __complete favs 2>/dev/null)"}); compadd -a vals ;;
+            esac
+          fi ;;
+        preset)
+          if (( CURRENT == 2 )); then
+            local -a subs; subs=('list:Presets (--json)' 'show:Keys of a preset' 'apply:Apply a preset' 'save:Save the current state (-m description, -y overwrite)' 'rm:Delete a user preset' )
+            _describe action subs
+          else
+            case $words[2] in
+              show) local -a vals; vals=(${(f)"$(hyperspace __complete presets 2>/dev/null)"}); compadd -a vals ;;
+              apply) local -a vals; vals=(${(f)"$(hyperspace __complete presets 2>/dev/null)"}); compadd -a vals ;;
+              save) compadd -- 'theme' 'wall' 'bar' 'dunst' ;;
+              rm) local -a vals; vals=(${(f)"$(hyperspace __complete presets 2>/dev/null)"}); compadd -a vals ;;
+            esac
+          fi ;;
+        menu) compadd -- 'hub' 'fav' 'preset' 'theme' 'wall' 'bar' 'notify' 'power' ;;
+        desk)
+          if (( CURRENT == 2 )); then
+            local -a subs; subs=('show:Every key with defaults filled in (--json)' 'get:One value' 'set:Set a key and apply what it affects' 'unset:Back to the default' 'apply:Render include files and reload (no args  all)' 'path:Where the state file is' 'edit:Open the state in $EDITOR, then apply' )
+            _describe action subs
+          else
+            case $words[2] in
+              apply) compadd -- 'theme' 'wall' 'bar' 'dunst' ;;
+            esac
+          fi ;;
         status) compadd -- 'hypr' 'waybar' 'dunst' 'rofi' 'wlogout' 'fuzzel' 'clip' 'wallpapers' ;;
         diff) compadd -- 'hypr' 'waybar' 'dunst' 'rofi' 'wlogout' 'fuzzel' 'clip' 'wallpapers' ;;
         install) compadd -- 'hypr' 'waybar' 'dunst' 'rofi' 'wlogout' 'fuzzel' 'clip' 'wallpapers' ;;
@@ -67,7 +156,7 @@ _hyperspace() {
         backup) compadd -- 'hypr' 'waybar' 'dunst' 'rofi' 'wlogout' 'fuzzel' 'clip' 'wallpapers' ;;
         restore) local -a vals; vals=(${(f)"$(hyperspace __complete snapshots 2>/dev/null)"}); compadd -a vals ;;
         completion) compadd -- 'bash' 'zsh' 'fish' ;;
-        help) compadd -- 'list' 'status' 'diff' 'install' 'sync' 'edit' 'reload' 'backup' 'backups' 'restore' 'doctor' 'completion' 'version' 'help' 'bind' 'set' 'get' 'unset' 'options' 'hypr' 'tui' 'profile' 'prune' 'session' 'pkg' ;;
+        help) compadd -- 'theme' 'wall' 'notify' 'bar' 'fav' 'preset' 'menu' 'desk' 'list' 'status' 'diff' 'install' 'sync' 'edit' 'reload' 'backup' 'backups' 'restore' 'doctor' 'completion' 'version' 'help' 'bind' 'set' 'get' 'unset' 'options' 'hypr' 'tui' 'profile' 'prune' 'session' 'pkg' ;;
         bind)
           if (( CURRENT == 2 )); then
             local -a subs; subs=('list:List binds (--json)' 'show:Show one bind with its dispatcher call' 'add:Add a bind' 'set:Change fields (keys, dsp, arg, opts, desc)' 'rm:Remove a bind' 'toggle:Switch a bind on/off (skip = true)' 'run:Run the binds dispatcher now (hyprctl dispatch)' 'move:Reorder' 'conflicts:Keys bound more than once' 'dispatchers:List hl.dsp dispatchers' )

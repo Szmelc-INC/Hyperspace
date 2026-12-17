@@ -1,0 +1,19 @@
+// Minimal: workspaces, clock, tray, notifications, volume, power.
+{
+    "layer": "top",
+    "position": "top",
+    "height": 30,
+    "spacing": 0,
+    "modules-left": [
+        "hyprland/workspaces"
+    ],
+    "modules-center": [
+        "clock"
+    ],
+    "modules-right": [
+        "tray",
+        "custom/notifications",
+        "wireplumber",
+        "custom/power"
+    ]
+}

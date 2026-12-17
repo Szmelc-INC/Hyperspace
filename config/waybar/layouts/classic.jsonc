@@ -1,0 +1,25 @@
+// Classic: the layout Hyperspace shipped with, module for module.
+{
+    "layer": "top",
+    "modules-left": [
+        "hyprland/workspaces"
+    ],
+    "modules-center": [
+        "clock"
+    ],
+    "modules-right": [
+        "custom/spotify",
+        "tray",
+        "wireplumber",
+        "bluetooth",
+        "network",
+        "custom/cpumem",
+        "battery",
+        "custom/power"
+    ],
+    "custom/power": {
+        "format": "⏻",
+        "tooltip": false,
+        "on-click": "~/.config/waybar/power_menu.sh"
+    }
+}

@@ -1,0 +1,189 @@
+// Settings of every module the layouts can use (layouts/*.jsonc).
+// Hyperspace buttons call the CLI: 'hyperspace menu' is the rofi panel.
+{
+    "group/desk": {
+        "orientation": "horizontal",
+        "drawer": {
+            "transition-duration": 250,
+            "children-class": "desk-child",
+            "transition-left-to-right": true
+        },
+        "modules": [
+            "custom/hyperspace",
+            "custom/theme",
+            "custom/wall"
+        ]
+    },
+    "custom/hyperspace": {
+        "format": "󰣇",
+        "tooltip-format": "Hyperspace panel\nright click: favorites",
+        "tooltip": true,
+        "on-click": "hyperspace menu",
+        "on-click-right": "hyperspace menu fav"
+    },
+    "custom/theme": {
+        "format": "",
+        "tooltip": false,
+        "on-click": "hyperspace menu theme",
+        "on-click-right": "hyperspace menu preset"
+    },
+    "custom/wall": {
+        "format": "",
+        "tooltip": false,
+        "on-click": "hyperspace menu wall",
+        "on-click-right": "hyperspace wall random"
+    },
+
+    "hyprland/workspaces": {
+        "format": "{name}",
+        "active-only": false,
+        "all-outputs": false,
+        "tooltip": false
+    },
+    "hyprland/submap": {
+        "format": " {}",
+        "tooltip": false
+    },
+    "hyprland/window": {
+        "format": "{title}",
+        "max-length": 60,
+        "separate-outputs": true,
+        "icon": true,
+        "icon-size": 18
+    },
+
+    "clock": {
+        "format": "{:%H:%M}",
+        "format-alt": "{:%a %d.%m  %H:%M}",
+        "tooltip-format": "<big>{:%A, %d %B %Y}</big>\n<tt><small>{calendar}</small></tt>",
+        "calendar": {
+            "mode": "month",
+            "weeks-pos": "left",
+            "on-scroll": 1,
+            "format": {
+                "weeks": "<span alpha='55%'>{}</span>",
+                "today": "<b><u>{}</u></b>"
+            }
+        },
+        "actions": {
+            "on-scroll-up": "shift_down",
+            "on-scroll-down": "shift_up",
+            "on-click-right": "mode"
+        },
+        "on-click-middle": "rofi -show drun"
+    },
+
+    "mpris": {
+        "format": "{player_icon} {title}",
+        "format-paused": "{status_icon} <i>{title}</i>",
+        "max-length": 40,
+        "player-icons": {
+            "default": "",
+            "spotify": "",
+            "firefox": ""
+        },
+        "status-icons": {
+            "paused": ""
+        },
+        "tooltip-format": "{player}: {artist} — {title}\n{album}"
+    },
+    "custom/spotify": {
+        "exec": "pgrep -x spotify >/dev/null && playerctl -p spotify metadata --format '{\"text\": \"\", \"tooltip\": \"Now playing: {{artist}} - {{title}}\"}' || echo ''",
+        "return-type": "json",
+        "interval": 3,
+        "on-click": "hyprctl dispatch \"hl.dsp.focus({ window = 'class:Spotify' })\""
+    },
+
+    "tray": {
+        "icon-size": 18,
+        "spacing": 8
+    },
+    "idle_inhibitor": {
+        "format": "{icon}",
+        "format-icons": {
+            "activated": "",
+            "deactivated": ""
+        },
+        "tooltip-format-activated": "Screen stays on",
+        "tooltip-format-deactivated": "Idle as usual"
+    },
+    "custom/notifications": {
+        "exec": "hyperspace notify waybar",
+        "return-type": "json",
+        "format": "{}",
+        "interval": 30,
+        "signal": 8,
+        "on-click": "hyperspace notify toggle",
+        "on-click-right": "hyperspace menu notify",
+        "on-click-middle": "hyperspace notify clear"
+    },
+
+    "wireplumber": {
+        "format": " {volume}%",
+        "format-muted": " Muted",
+        "tooltip-format": "{node_name}",
+        "scroll-step": 5,
+        "on-click": "pwvucontrol",
+        "on-click-right": "wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"
+    },
+    "bluetooth": {
+        "format": " {status}",
+        "format-connected": " On",
+        "format-disabled": " Off",
+        "tooltip-format": "{controller_alias}\nConnected to: {device_alias}",
+        "on-click": "blueman-manager"
+    },
+    "network": {
+        "format-wifi": " Wi-Fi",
+        "format-ethernet": "󰈀 Wired",
+        "format-disconnected": "󰤮 Disconnected",
+        "tooltip-format": "{ifname} connected to {essid}\nIP: {ipaddr}\n↓ {bandwidthDownBits}  ↑ {bandwidthUpBits}",
+        "interval": 5
+    },
+
+    "cpu": {
+        "format": " {usage}%",
+        "interval": 5,
+        "on-click": "kitty htop"
+    },
+    "memory": {
+        "format": "󰍛 {used:0.1f}G",
+        "interval": 5,
+        "tooltip-format": "{used:0.1f} / {total:0.1f} GiB used\nswap {swapUsed:0.1f} / {swapTotal:0.1f} GiB",
+        "on-click": "kitty htop"
+    },
+    "disk": {
+        "format": " {percentage_used}%",
+        "path": "/",
+        "interval": 60
+    },
+    "temperature": {
+        "format": " {temperatureC}°C",
+        "critical-threshold": 85,
+        "interval": 10
+    },
+    "custom/cpumem": {
+        "format": "{}",
+        "return-type": "json",
+        "interval": 5,
+        "exec": "cpu=$(top -bn1 | grep '%Cpu' | awk '{printf \"%.0f\", $2 + $4}'); mem=$(free -m | awk '/^Mem:/ {printf \"%.1f\", $3/1024}'); echo '{\"text\": \"'[$cpu'%  ]'[$mem' GB]\", \"tooltip\": \"CPU: '$cpu'%\\nMemory: '$mem' GB (used)\"}'",
+        "on-click": "kitty htop",
+        "escape": true
+    },
+    "battery": {
+        "format": "{icon} {capacity}%",
+        "format-charging": " {capacity}%",
+        "format-icons": ["", "", "", "", ""],
+        "states": {
+            "warning": 25,
+            "critical": 10
+        }
+    },
+
+    "custom/power": {
+        "format": "⏻",
+        "tooltip": false,
+        "on-click": "hyperspace menu power",
+        "on-click-right": "~/.config/waybar/power_menu.sh"
+    }
+}

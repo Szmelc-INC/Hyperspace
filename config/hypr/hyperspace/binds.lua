@@ -72,6 +72,11 @@ return {
         arg  = "~/.local/bin/clip pick",
         desc = "Clipboard history (cliphist + fuzzel)",
     },
+    { keys = "$mainMod + H", dsp = "exec_cmd", arg = "hyperspace menu", desc = "Hyperspace panel (rofi)" },
+    { keys = "$mainMod + SHIFT + W", dsp = "exec_cmd", arg = "hyperspace menu wall", desc = "Pick a wallpaper" },
+    { keys = "$mainMod + N", dsp = "exec_cmd", arg = "hyperspace notify toggle", desc = "Do not disturb on/off" },
+    { keys = "$mainMod + SHIFT + N", dsp = "exec_cmd", arg = "hyperspace menu notify", desc = "Notification center" },
+    { keys = "CTRL + grave", dsp = "exec_cmd", arg = "dunstctl history-pop", desc = "Show the last notification again" },
     {
         keys = "XF86AudioRaiseVolume",
         dsp  = "exec_cmd",
