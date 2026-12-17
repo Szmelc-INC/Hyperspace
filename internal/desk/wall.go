@@ -130,6 +130,9 @@ func (d *Desk) SetWall(mon, path string) error {
 		return fmt.Errorf("invalid monitor name '%s'", mon)
 	}
 	abs := d.Expand(path)
+	if strings.ContainsAny(abs, ",\n") {
+		return fmt.Errorf("%s: commas and newlines in wallpaper paths break hyprpaper (rename the file)", path)
+	}
 	kind := MediaKind(abs)
 	if kind == "" {
 		return fmt.Errorf("%s: not an image, video, gif or folder", path)

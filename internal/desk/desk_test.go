@@ -176,6 +176,10 @@ func TestWallsAndHyprpaper(t *testing.T) {
 		t.Fatal(err)
 	}
 	d.Set("wall.DP-3.timeout", "300")
+	os.WriteFile(filepath.Join(walls, "a,b.png"), []byte("x"), 0o644)
+	if err := d.SetWall("DP-1", filepath.Join(walls, "a,b.png")); err == nil {
+		t.Error("comma in path accepted")
+	}
 	if err := d.SetWall("DP-1", filepath.Join(walls, "page.html")); err == nil {
 		t.Error("html accepted as wallpaper")
 	}
@@ -195,7 +199,7 @@ func TestWallsAndHyprpaper(t *testing.T) {
 		}
 	}
 	lib := d.Library("")
-	if len(lib) != 4 {
+	if len(lib) != 5 {
 		t.Errorf("library: %v", lib)
 	}
 	if v := d.Library(KindVideo); len(v) != 2 {

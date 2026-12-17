@@ -19,6 +19,15 @@ tool, `hyperspace`, to manage all of it — a **TUI** for everyday use and a
   Hyprland reloads. A rejected change writes nothing.
 - **Profiles.** Save the whole environment under a name, switch between
   profiles, edit a profile without touching the desktop, export/import it.
+- **One theme for everything.** Pick a palette (7 built in, your own, or
+  generated from a wallpaper with matugen) and waybar, rofi, dunst,
+  wlogout, fuzzel, hyprlock and the Hyprland borders change together.
+- **Wallpapers per monitor.** Images and folder slideshows through
+  hyprpaper, videos and gifs through mpvpaper, a rofi picker with
+  thumbnails.
+- **Notifications, bar layouts, control panel.** Do not disturb, history
+  and dunst settings; switchable waybar layouts; a rofi panel (`SUPER+H`)
+  with favorites and presets (theme + bar + wallpapers + notifications).
 - **Snapshots, sessions, packages.** Automatic backups before anything is
   replaced; save and relaunch the open windows; install missing programs
   through `pkexec`.
@@ -95,6 +104,7 @@ hyperspace pkg missing && hyperspace pkg install
 | Components | `list` · `status [mods]` · `diff [mods]` · `install [mods]` · `sync [mods]` · `edit [mod]` · `reload [mods]` |
 | Hyprland | `bind list\|show\|add\|set\|rm\|toggle\|run\|move\|conflicts\|dispatchers` · `set` · `get` · `unset` · `options` · `hypr list\|show\|add\|set\|rm\|toggle\|move\|verify\|fmt\|files\|upgrade\|cat` |
 | Profiles & state | `profile list\|save\|update\|apply\|switch\|diff\|status\|show\|current\|note\|rename\|copy\|rm\|export\|import` · `backup` · `backups` · `restore <id>` · `prune [keep]` · `session list\|save\|show\|restore\|rm` |
+| Desktop | `theme show\|list\|use\|apply\|set\|new\|edit\|from-image\|rm\|roles` · `wall show\|set\|pick\|random\|clear\|list\|restore\|stop` · `notify status\|pause\|resume\|toggle\|history\|pick\|pop\|close\|clear\|test\|set\|get\|unset\|rules\|rule\|waybar` · `bar show\|use\|edit\|reload` · `fav list\|add\|rm\|run` · `preset list\|show\|apply\|save\|rm` · `menu [name]` · `desk show\|get\|set\|unset\|apply\|path\|edit` |
 | System | `doctor` · `pkg list\|missing\|install\|remove\|add\|forget\|info` |
 | Meta | `completion bash\|zsh\|fish` · `version` · `help [command]` |
 
@@ -103,11 +113,68 @@ Quote a bind command that has its own flags as one argument —
 
 Options: `-n/--dry-run`, `-j/--json`, `-q/--quiet`, `-y/--yes`, `--link`,
 `--copy`, `--no-backup`, `--from SRC`, `-p/--profile NAME`, `--repo`,
-`-m/--note`, `-d/--desc`, `-o/--opts`, `--no-verify`, `--no-reload`,
+`-m/--note`, `-d/--desc`, `-o/--opts`, `-M/--monitor NAME`, `--fit MODE`, `--icon NAME`, `--no-verify`, `--no-reload`,
 `--root`, `--target`, `--home DIR` (sandbox: never touches the running
 session), `-c/--config`, `--no-color`, `--color WHEN`. `hyperspace help
 <command>` shows details. Completions for bash, zsh and fish are installed
 by the packages.
+
+## The desktop layer
+
+Colors, wallpapers, the bar layout, dunst settings and favorites live in one
+state file, `~/.config/hyperspace/desktop.conf`. Hyperspace renders it into
+small include files that the shipped configs import, so a theme change never
+rewrites your main configs:
+
+| Component | Imports (rendered) |
+|-----------|--------------------|
+| waybar | `colors.css` (`@define-color` per role), `layout.jsonc` (active layout) |
+| rofi | `colors.rasi` (themes, menus, wifi/bluetooth/power menus) |
+| dunst | `dunstrc.d/10-hyperspace-colors.conf`, `dunstrc.d/20-hyperspace.conf` (settings) |
+| wlogout | `colors.css` |
+| fuzzel | `fuzzel_theme.ini` |
+| hyprlock | `hyprlock/colors.conf` (non-color variables such as fonts are kept) |
+| hyprpaper | `hyprpaper.conf` |
+| Hyprland | `general.col.*` / shadow in `settings.lua`, verified like every edit |
+
+`status`, `diff` and `sync` ignore rendered files; `install` and
+`profile apply` re-render them from the state.
+
+```sh
+hyperspace theme list                                  # preview swatches; ● = active
+hyperspace theme use szmelc                            # every component at once
+hyperspace theme set accent '#105c5c'                  # edits the active theme (built-ins are copied first)
+hyperspace theme from-image ~/Pictures/Wallpapers/x.png  # matugen → theme "wallpaper"
+hyperspace wall set ~/Videos/loop.mp4 --monitor DP-2   # video on one monitor (mpvpaper)
+hyperspace wall set ~/Pictures/Wallpapers --fit cover  # folder = slideshow on all monitors
+hyperspace desk set wall.*.timeout 300                 # slide interval
+hyperspace wall pick                                   # rofi grid with thumbnails
+hyperspace notify toggle                               # do not disturb
+hyperspace notify set urgency_low.timeout 3            # dunst setting, reloaded live
+hyperspace bar use minimal                             # full | minimal | classic | your own
+hyperspace preset save evening theme wall && hyperspace preset apply focus
+hyperspace fav add btop kitty -e btop -d "System monitor" --icon utilities-system-monitor
+hyperspace menu                                        # the rofi panel
+```
+
+Themes are `key = value` files of semantic roles (`hyperspace theme
+roles`): `bg bg_alt surface line fg fg_dim accent on_accent accent_text
+accent_alt highlight on_highlight danger on_danger danger_text warn ok
+border_a border_b border_inactive shadow opacity bar_opacity border_angle`.
+Only `bg`, `fg` and `accent` are required; the rest fall back. Built-ins:
+`midnight` (the original look, default), `szmelc`, `catppuccin-mocha`,
+`gruvbox-dark`, `tokyo-night`, `nord`, `mono`. Presets: `original`
+(midnight + classic bar), `midnight`, `szmelc`, `focus`.
+
+Binds: `SUPER+H` panel, `SUPER+SHIFT+W` wallpaper picker, `SUPER+N` do not
+disturb, `SUPER+SHIFT+N` notification center, ``CTRL+` `` last notification.
+The bar's `󰣇` button opens the panel (hover it for theme and wallpaper
+buttons); its bell shows the history count and toggles do not disturb.
+Autostart runs `hyperspace wall restore`, which starts hyprpaper and one
+mpvpaper per video monitor.
+
+The TUI has the same as palette commands: `:theme`, `:preset`, `:bar`,
+`:wall`, `:dnd`, `:panel`.
 
 ## How the Hyprland config is laid out
 
@@ -149,6 +216,11 @@ makes exactly the same Hyprland calls as the original monolithic file.
 | Sessions | `~/.local/share/hyperspace/sessions/<name>.json` |
 | Extra packages | `~/.local/share/hyperspace/packages` |
 | Snapshots | `~/.local/state/hyperspace/backups/<id>/` (files under their absolute paths) |
+| Desktop state | `~/.config/hyperspace/desktop.conf` |
+| Your themes / presets | `~/.config/hyperspace/themes/<name>.conf`, `~/.config/hyperspace/presets/<name>.conf` |
+| Built-in themes / presets | `assets/themes/`, `assets/presets/` (`/usr/share/hyperspace/assets/…` when installed) |
+| Video wallpaper players | `~/.local/state/hyperspace/mpvpaper/<monitor>.pid` |
+| Thumbnails | `~/.cache/hyperspace/` |
 
 ## Known issues in the shipped configs
 
@@ -156,8 +228,9 @@ makes exactly the same Hyprland calls as the original monolithic file.
 to the live desktop they came from:
 
 - `hyprlock.conf` calls `hypr/hyprlock/check-capslock.sh` and `status.sh`, which don't exist.
-- `hyprlock/colors.conf` points at `~/Pictures/Wallpapers/random_wallpaper.png`, which doesn't exist.
-- `binds.lua` and `hyprpaper.conf` use absolute `/home/silverx/...` paths (wallpaper, jcode hotkey scripts).
+- `binds.lua` uses absolute `/home/silverx/...` paths (jcode hotkey scripts).
+- `hyprlock/colors.conf` and `fuzzel_theme.ini` used to come from matugen; they are rendered by
+  `hyperspace theme` now (the first render snapshots the old file). Use `theme from-image` instead.
 
 Session restore launches missing apps on their saved workspaces; it does not
 move windows that are already open.

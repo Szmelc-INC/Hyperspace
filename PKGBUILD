@@ -3,7 +3,7 @@ pkgname=hyperspace-git
 _pkgname=hyperspace
 pkgver=0.2.0
 pkgrel=1
-pkgdesc="All-in-one Hyprland environment: modular Lua config plus a TUI/CLI for binds, settings, profiles, snapshots, sessions and packages"
+pkgdesc="All-in-one Hyprland environment: modular Lua config plus a TUI/CLI for binds, settings, themes, wallpapers, notifications, profiles and sessions"
 arch=('x86_64' 'aarch64')
 url="https://github.com/sernik77/hyperspace"
 license=('MIT')
@@ -12,7 +12,10 @@ makedepends=('git' 'go' 'make')
 checkdepends=('python' 'lua')
 optdepends=(
   'hyprland>=0.57: compositor (Lua config); also verifies every config change'
-  'hyprpaper: wallpaper daemon'
+  'hyprpaper: wallpaper daemon (images, slideshows)'
+  'mpvpaper: video and gif wallpapers'
+  'ffmpeg: video thumbnails in the wallpaper picker'
+  'matugen: themes generated from images'
   'hyprlock: lock screen'
   'waybar: status bar'
   'dunst: notifications'

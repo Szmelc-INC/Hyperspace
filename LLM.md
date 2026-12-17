@@ -15,6 +15,8 @@ packages. TUI (bubbletea/lipgloss/glamour) and CLI share one engine.
 | `internal/session` | capture `hyprctl clients -j` + `/proc/<pid>/cmdline`; restore via `hyprctl dispatch 'hl.dsp.exec_cmd(cmd, { workspace = "N silent" })'` |
 | `internal/cli` | command registry → help screens and bash/zsh/fish completions (`__complete <kind>` for dynamic values); `CommitHypr` is the one save path |
 | `internal/tui` | model (`tui.go`), rows per tab (`rows.go`), actions (`actions.go`), modals (`modal.go`), help/details markdown (`help.go`), palette-based styles (`styles.go`) |
+| `internal/desk` | desktop layer: `KV` state file (`desktop.conf`), themes (`Roles` = the contract between theme files and renderers), renderers (`Render` → `Output{Module, Rel, Content}`), wallpapers (hyprpaper IPC, mpvpaper pidfiles), dunstctl wrappers, presets, favorites, rofi runner |
+| `internal/cli/desk_apply.go` | `ApplyDesk`: write changed renders, Hyprland colors via `CommitHypr`, reload, walls; `RerenderDesk` after install/profile apply |
 | `internal/ui` | Szmelc palette (`ui.P`, configurable via `color.*` keys) and CLI print helpers |
 | `config/`, `assets/`, `bin/clip` | the shipped configs (module sources) |
 | `tests/smoke.sh` | CLI tests in a `--home` sandbox (never reloads anything) |
@@ -38,7 +40,23 @@ packages. TUI (bubbletea/lipgloss/glamour) and CLI share one engine.
   danger `#750f0f`/`#b83a3a`, silver `#c0c0c0`, aquamarine `#7fffd4` sparingly,
   neutral grey surfaces.
 
+- Rendered files are listed in `core.Generated`; status/diff/sync skip
+  them and install only creates missing ones (then re-renders). The repo
+  copies are the default render (theme midnight): `go test ./internal/desk`
+  checks them, `UPDATE_GOLDEN=1 go test ./internal/desk` rewrites them.
+- The default theme must equal the shipped Hyprland border colors
+  (`TestDefaultThemeMatchesHyprSettings`), so applying it is a no-op.
+- Never type Nerd Font glyphs from the BMP private-use area (U+E000–F8FF)
+  into files by hand through tools that may drop them; write them by
+  codepoint (`\uf0f3` in Go, `chr()` in a script) and check the bytes.
+- mpvpaper/hyprpaper/dunstctl/rofi are never touched in a `--home` sandbox.
+
 ## Adding things
+
+- **Theme role**: add to `desk.Roles` (with a fallback), use it in the
+  renderers, re-run `UPDATE_GOLDEN=1 go test ./internal/desk`.
+- **Rendered file**: return it from `desk.Render`, list it in
+  `core.Generated`, import it from the static config, regenerate goldens.
 
 - **CLI command**: `register(&Command{…})` in an `init()`; `Subs` and `Comp`
   feed completions. Run `make completions` (CI checks they are current).

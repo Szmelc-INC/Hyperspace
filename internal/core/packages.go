@@ -23,7 +23,10 @@ type Package struct {
 // Catalog is what the shipped configs call.
 var Catalog = []Package{
 	{"hyprland", []string{"Hyprland", "hyprctl"}, "repo", "hypr", "Compositor (Lua config needs >= 0.57)", true},
-	{"hyprpaper", []string{"hyprpaper"}, "repo", "hypr", "Wallpaper daemon", true},
+	{"hyprpaper", []string{"hyprpaper"}, "repo", "hypr", "Wallpaper daemon (images, slideshows)", true},
+	{"mpvpaper", []string{"mpvpaper"}, "aur", "wall", "Video and gif wallpapers", false},
+	{"ffmpeg", []string{"ffmpeg"}, "repo", "wall", "Video thumbnails in the wallpaper picker", false},
+	{"matugen", []string{"matugen"}, "repo", "theme", "Themes generated from images (theme from-image)", false},
 	{"hyprlock", []string{"hyprlock"}, "repo", "hypr", "Lock screen", false},
 	{"waybar", []string{"waybar"}, "repo", "waybar", "Status bar", true},
 	{"dunst", []string{"dunst", "dunstctl"}, "repo", "dunst", "Notification daemon", true},

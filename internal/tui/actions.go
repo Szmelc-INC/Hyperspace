@@ -997,6 +997,8 @@ func (m *model) runPalette(cmd, arg string) tea.Cmd {
 	case "reload":
 		m.reload()
 		return act("reloaded from disk", nil)
+	case "theme", "preset", "bar", "wall", "dnd", "panel":
+		return m.deskCmd(cmd, arg)
 	case "help":
 		m.modal = newTextModal("Help — "+tabTitles[m.tab], tabHelp(m.tab))
 	case "keys":
