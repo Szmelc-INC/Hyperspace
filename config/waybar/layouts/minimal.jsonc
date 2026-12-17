@@ -5,6 +5,7 @@
     "height": 30,
     "spacing": 0,
     "modules-left": [
+        "custom/hyperspace",
         "hyprland/workspaces"
     ],
     "modules-center": [

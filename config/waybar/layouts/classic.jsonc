@@ -2,6 +2,7 @@
 {
     "layer": "top",
     "modules-left": [
+        "custom/hyperspace",
         "hyprland/workspaces"
     ],
     "modules-center": [
