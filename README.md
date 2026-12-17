@@ -158,6 +158,8 @@ hyperspace theme from-image ~/Pictures/Wallpapers/x.png  # matugen → theme "wa
 hyperspace wall set ~/Videos/loop.mp4 --monitor DP-2   # video on one monitor (mpvpaper)
 hyperspace wall set ~/Pictures/Wallpapers --fit cover  # folder = slideshow on all monitors
 hyperspace desk set 'wall.*.timeout' 300                # slide interval
+hyperspace wall add ~/Downloads/*.gif 'https://youtu.be/…' --set  # copy/download into the library, show the last
+hyperspace wall set https://example.com/space.png      # URLs are downloaded first (yt-dlp for pages)
 hyperspace wall pick                                   # rofi grid with thumbnails
 hyperspace notify toggle                               # do not disturb
 hyperspace notify set urgency_low.timeout 3            # dunst setting, reloaded live

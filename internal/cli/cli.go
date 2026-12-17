@@ -58,6 +58,7 @@ var flags = []Flag{
 	{"o", "opts", "LIST", "Bind options, e.g. locked,repeating", ""},
 	{"M", "monitor", "NAME", "Monitor for wall/menu commands (default: all)", "monitors"},
 	{"", "fit", "MODE", "Wallpaper fit: cover|contain|tile|fill", "fits"},
+	{"", "set", "", "wall add: also show the (last) added wallpaper", ""},
 	{"", "icon", "NAME", "Icon name or image path for favorites", ""},
 	{"", "no-verify", "", "Skip Hyprland --verify-config before writing", ""},
 	{"", "no-reload", "", "Do not reload Hyprland after changes", ""},

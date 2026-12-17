@@ -15,6 +15,8 @@ optdepends=(
   'hyprpaper: wallpaper daemon (images, slideshows)'
   'mpvpaper: video and gif wallpapers'
   'ffmpeg: video thumbnails in the wallpaper picker'
+  'yt-dlp: wallpapers from YouTube and gif pages (wall add/set <url>)'
+  'zenity: file chooser for "Add files…" in the wallpaper menu'
   'matugen: themes generated from images'
   'hyprlock: lock screen'
   'waybar: status bar'

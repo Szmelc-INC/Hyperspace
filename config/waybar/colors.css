@@ -14,7 +14,7 @@
 @define-color accent_text      #7aa2f7;
 @define-color accent_alt       #b4befe;
 @define-color highlight        #b4befe;
-@define-color on_highlight     #000000;
+@define-color on_highlight     #1e1e2e;
 @define-color danger           #f38ba8;
 @define-color on_danger        #1e1e2e;
 @define-color danger_text      #f38ba8;

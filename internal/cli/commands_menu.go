@@ -207,23 +207,70 @@ func menuWall(c *Ctx, d *desk.Desk, mon string) error {
 		}
 	}
 	lib := d.Library("")
-	if len(lib) == 0 {
-		return fmt.Errorf("no wallpapers in %s", strings.Join(d.Dirs(), ", "))
+	// action rows come first; library files follow at index len(actions)+n
+	const (
+		rowURL = iota
+		rowFiles
+		rowRandom
+		nActions
+	)
+	items := []desk.Item{
+		{Label: "Add from URL…", Icon: "emblem-downloads", Info: "YouTube, gif or image link"},
+		{Label: "Add files…", Icon: "document-open", Info: "images, videos, gifs"},
+		{Label: "Random", Icon: "media-playlist-shuffle", Info: "any image or video"},
 	}
-	items := []desk.Item{{Label: "Random", Icon: "media-playlist-shuffle", Info: "any image or video"}}
 	for _, p := range lib {
 		items = append(items, desk.Item{Label: filepath.Base(p), Icon: d.Thumb(p), Info: desk.MediaKind(p)})
 	}
 	target := orAll(mon)
-	i, err := desk.Rofi(c.Env, "Wallpaper", "for "+target, "wall.rasi", items, 0)
+	sel := 0
+	if len(lib) > 0 {
+		sel = nActions // preselect the newest wallpaper
+	}
+	i, err := desk.Rofi(c.Env, "Wallpaper", "for "+target, "wall.rasi", items, sel)
 	if err != nil {
 		return err
 	}
 	pick := ""
-	if i == 0 {
+	switch i {
+	case rowURL:
+		u, err := desk.Prompt(c.Env, "URL", "Image, video or gif link, or a page yt-dlp knows (YouTube, tenor…)")
+		if err != nil {
+			return err
+		}
+		got, err := c.importWalls(d, []string{u}, true)
+		if err != nil {
+			return err
+		}
+		pick = got[0]
+	case rowFiles:
+		start := c.Env.Expand("~/Downloads")
+		if st, serr := os.Stat(start); serr != nil || !st.IsDir() {
+			start = c.Env.Home
+		}
+		files, err := desk.PickFiles(c.Env, "Add wallpapers", start)
+		if err != nil {
+			return err
+		}
+		got, err := c.importWalls(d, files, true)
+		if len(got) == 0 {
+			return err
+		}
+		if err != nil {
+			menuError(c, err)
+		}
+		if len(got) > 1 {
+			// several files: back to the picker, now showing them first
+			return menuWall(c, d, mon)
+		}
+		pick = got[0]
+	case rowRandom:
+		if len(lib) == 0 {
+			return fmt.Errorf("no wallpapers in %s", strings.Join(d.Dirs(), ", "))
+		}
 		pick = lib[rand.Intn(len(lib))]
-	} else {
-		pick = lib[i-1]
+	default:
+		pick = lib[i-nActions]
 	}
 	if err := d.SetWall(mon, pick); err != nil {
 		return err

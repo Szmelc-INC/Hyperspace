@@ -53,6 +53,7 @@ _hyperspace() {
     '(-o --opts)'{-o,--opts}'[Bind options, e.g. locked,repeating]:list: ' \
     '(-M --monitor)'{-M,--monitor}'[Monitor for wall/menu commands (default  all)]:name: ' \
     '--fit[Wallpaper fit  cover|contain|tile|fill]:mode: ' \
+    '--set[wall add  also show the (last) added wallpaper]' \
     '--icon[Icon name or image path for favorites]:name: ' \
     '--no-verify[Skip Hyprland --verify-config before writing]' \
     '--no-reload[Do not reload Hyprland after changes]' \
@@ -86,11 +87,12 @@ _hyperspace() {
           fi ;;
         wall)
           if (( CURRENT == 2 )); then
-            local -a subs; subs=('show:Monitors and what they show (--json)' 'set:Assign (--monitor, --fit) and show it' 'pick:Pick with rofi (thumbnails; --monitor or asks)' 'random:Random file from the wallpaper folders' 'clear:Remove the assignment of --monitor (or the fallback)' 'list:Files in the wallpaper folders (--json)' 'restore:Start hyprpaper/mpvpaper from the state (autostart)' 'stop:Stop video wallpapers' )
+            local -a subs; subs=('show:Monitors and what they show (--json)' 'set:Assign (--monitor, --fit) and show it; URLs are downloaded first' 'add:Copy files / download URLs into the wallpaper folders (--set  show the last)' 'pick:Pick with rofi (thumbnails; --monitor or asks)' 'random:Random file from the wallpaper folders' 'clear:Remove the assignment of --monitor (or the fallback)' 'list:Files in the wallpaper folders (--json)' 'restore:Start hyprpaper/mpvpaper from the state (autostart)' 'stop:Stop video wallpapers' )
             _describe action subs
           else
             case $words[2] in
               set) _files ;;
+              add) _files ;;
               random) compadd -- 'image' 'video' ;;
               list) compadd -- 'image' 'video' ;;
             esac

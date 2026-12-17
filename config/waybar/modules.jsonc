@@ -52,9 +52,10 @@
         "icon-size": 18
     },
 
+    // left: app launcher (same as Super+R), right: Hyperspace panel (same as
+    // the arch button), middle: calendar month/year, scroll: change month
     "clock": {
         "format": "{:%H:%M}",
-        "format-alt": "{:%a %d.%m  %H:%M}",
         "tooltip-format": "<big>{:%A, %d %B %Y}</big>\n<tt><small>{calendar}</small></tt>",
         "calendar": {
             "mode": "month",
@@ -68,9 +69,10 @@
         "actions": {
             "on-scroll-up": "shift_down",
             "on-scroll-down": "shift_up",
-            "on-click-right": "mode"
+            "on-click-middle": "mode"
         },
-        "on-click-middle": "rofi -show drun"
+        "on-click": "rofi -show drun",
+        "on-click-right": "hyperspace menu"
     },
 
     "mpris": {

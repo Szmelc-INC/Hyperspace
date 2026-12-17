@@ -91,3 +91,76 @@ func escapeMarkup(s string) string {
 	r := strings.NewReplacer("&", "&amp;", "<", "&lt;", ">", "&gt;")
 	return r.Replace(s)
 }
+
+// Prompt asks for one line of text in rofi (ErrCancel on escape or empty).
+func Prompt(e *core.Env, prompt, mesg string) (string, error) {
+	if e.Sandbox {
+		return "", fmt.Errorf("no menus from a --home sandbox")
+	}
+	if _, err := exec.LookPath("rofi"); err != nil {
+		return "", fmt.Errorf("rofi is not installed")
+	}
+	args := []string{"-dmenu", "-p", prompt, "-l", "0", "-format", "s"}
+	if t := MenuTheme(e, "menu.rasi"); t != "" {
+		args = append(args, "-theme", t)
+	}
+	if mesg != "" {
+		args = append(args, "-mesg", mesg)
+	}
+	cmd := exec.Command("rofi", args...)
+	cmd.Stdin = strings.NewReader("")
+	cmd.Stderr = os.Stderr
+	out, err := cmd.Output()
+	s := strings.TrimSpace(string(out))
+	if err != nil || s == "" {
+		var ee *exec.ExitError
+		if err == nil || errors.As(err, &ee) && ee.ExitCode() == 1 {
+			return "", ErrCancel
+		}
+		return "", err
+	}
+	return s, nil
+}
+
+// PickFiles opens a graphical file chooser (zenity, else yad) for images,
+// videos and gifs, starting in dir.
+func PickFiles(e *core.Env, title, dir string) ([]string, error) {
+	if e.Sandbox {
+		return nil, fmt.Errorf("no dialogs from a --home sandbox")
+	}
+	var pats []string
+	for _, m := range []map[string]bool{imageExt, videoExt} {
+		for ext := range m {
+			pats = append(pats, "*"+ext, "*"+strings.ToUpper(ext))
+		}
+	}
+	filter := "Images, videos, gifs | " + strings.Join(pats, " ")
+	start := strings.TrimSuffix(dir, "/") + "/"
+	var cmd *exec.Cmd
+	switch {
+	case lookPath("zenity"):
+		cmd = exec.Command("zenity", "--file-selection", "--multiple", "--separator=\n",
+			"--title="+title, "--filename="+start, "--file-filter="+filter, "--file-filter=All files | *")
+	case lookPath("yad"):
+		cmd = exec.Command("yad", "--file", "--multiple", "--separator=\n",
+			"--title="+title, "--filename="+start, "--file-filter="+filter, "--width=900", "--height=600")
+	default:
+		return nil, fmt.Errorf("install zenity or yad to pick files (or use 'hyperspace wall add <file>')")
+	}
+	out, err := cmd.Output()
+	if err != nil {
+		return nil, ErrCancel
+	}
+	var files []string
+	for _, l := range strings.Split(string(out), "\n") {
+		if l = strings.TrimSpace(l); l != "" {
+			files = append(files, l)
+		}
+	}
+	if len(files) == 0 {
+		return nil, ErrCancel
+	}
+	return files, nil
+}
+
+func lookPath(name string) bool { _, err := exec.LookPath(name); return err == nil }
