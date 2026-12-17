@@ -41,11 +41,14 @@ func init() {
 			Long: "Images and folders (slideshows) go to hyprpaper, videos and gifs to mpvpaper\n" +
 				"(one player per monitor, only players Hyperspace started are stopped).\n" +
 				"--monitor NAME targets one output (default: all; 'all' = the fallback).\n" +
-				"--fit cover|contain|tile|fill for images. Folder options and mpv options:\n" +
+				"--fit cover|contain|tile|fill for images. URLs are downloaded into the\n" +
+				"wallpaper folders first: links to images/videos/gifs over HTTP, pages\n" +
+				"(YouTube, gif hosts, …) with yt-dlp. Folder options and mpv options:\n" +
 				"'hyperspace desk set wall.DP-1.timeout 300', 'desk set wall.mpv \"no-audio loop\"'.",
 			Subs: []Sub{
 				{"show", "", "Monitors and what they show (--json)", ""},
-				{"set", "<file|folder>", "Assign (--monitor, --fit) and show it", "files"},
+				{"set", "<file|folder|url>", "Assign (--monitor, --fit) and show it; URLs are downloaded first", "files"},
+				{"add", "<file|url>...", "Copy files / download URLs into the wallpaper folders (--set: show the last)", "files"},
 				{"pick", "", "Pick with rofi (thumbnails; --monitor or asks)", ""},
 				{"random", "[image|video]", "Random file from the wallpaper folders", "kinds"},
 				{"clear", "", "Remove the assignment of --monitor (or the fallback)", ""},
@@ -473,16 +476,39 @@ func cmdWall(c *Ctx, args []string) error {
 		ui.Table(t)
 		return nil
 	case "set":
-		if err := needArgs(args, 2, "wall set <file|folder> [--monitor NAME] [--fit MODE]"); err != nil {
+		if err := needArgs(args, 2, "wall set <file|folder|url> [--monitor NAME] [--fit MODE]"); err != nil {
 			return err
 		}
-		if err := d.SetWall(mon, strings.Join(args[1:], " ")); err != nil {
+		src := strings.Join(args[1:], " ")
+		if desk.IsURL(src) {
+			got, err := c.importWalls(d, []string{src}, false)
+			if err != nil || len(got) == 0 { // len 0: --dry-run
+				return err
+			}
+			src = got[0]
+		}
+		if err := d.SetWall(mon, src); err != nil {
 			return err
 		}
 		if err := c.setFit(d, mon); err != nil {
 			return err
 		}
 		return c.applyParts(d, desk.PartWall)
+	case "add":
+		if err := needArgs(args, 2, "wall add <file|url>... [--set] [--monitor NAME]"); err != nil {
+			return err
+		}
+		got, err := c.importWalls(d, args[1:], false)
+		if len(got) == 0 || !c.Has("set") {
+			return err
+		}
+		if serr := d.SetWall(mon, got[len(got)-1]); serr != nil {
+			return serr
+		}
+		if aerr := c.applyParts(d, desk.PartWall); aerr != nil {
+			return aerr
+		}
+		return err
 	case "clear":
 		if !d.ClearWall(mon) {
 			return fmt.Errorf("no wallpaper assigned to %s", orAll(mon))
@@ -544,6 +570,48 @@ func cmdWall(c *Ctx, args []string) error {
 		return nil
 	}
 	return fmt.Errorf("unknown wall action '%s' (see 'hyperspace help wall')", args[0])
+}
+
+// importWalls adds files and URLs to the library, reporting each one on the
+// terminal or, from a menu, as notifications. It returns the paths it added
+// and the first error (it goes on after a failure).
+func (c *Ctx) importWalls(d *desk.Desk, srcs []string, fromMenu bool) ([]string, error) {
+	var out []string
+	var first error
+	for _, src := range srcs {
+		if desk.IsURL(src) {
+			if fromMenu {
+				notifyWall("Downloading wallpaper…", src)
+			} else if !c.Opt.Quiet {
+				ui.Info("%s %s", ui.Dim("download"), src)
+			}
+		}
+		if c.Opt.DryRun {
+			core.Would("add %s to the wallpaper folders", src)
+			continue
+		}
+		p, err := d.Import(src)
+		if err != nil {
+			if first == nil {
+				first = err
+			}
+			if !fromMenu {
+				ui.Info("  %s %v", ui.BadgeBad("fail"), err)
+			}
+			continue
+		}
+		out = append(out, p)
+		if fromMenu && desk.IsURL(src) {
+			notifyWall("Wallpaper added", c.Env.Tilde(p))
+		} else if !fromMenu && !c.Opt.Quiet {
+			ui.Info("  %s %s", ui.BadgeOK("added"), c.Env.Tilde(p))
+		}
+	}
+	return out, first
+}
+
+func notifyWall(title, body string) {
+	exec.Command("notify-send", "-a", "hyperspace", "-i", "preferences-desktop-wallpaper", title, body).Run()
 }
 
 func (c *Ctx) setFit(d *desk.Desk, mon string) error {

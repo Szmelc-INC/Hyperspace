@@ -337,3 +337,31 @@ func TestSetINIAndConfLine(t *testing.T) {
 		t.Errorf("btop:\n%s", got)
 	}
 }
+
+// Every built-in theme has its own value for every color role, so no app
+// falls back to a shared default when the global theme changes.
+func TestBuiltinThemesDefineEveryColor(t *testing.T) {
+	derived := map[string]bool{"opacity": true, "bar_opacity": true, "border_angle": true}
+	for _, th := range Themes(sandboxEnv(t)) {
+		for _, r := range Roles {
+			if !derived[r.Name] && th.Raw[r.Name] == "" {
+				t.Errorf("%s: no own color for %s", th.Name, r.Name)
+			}
+		}
+	}
+}
+
+// Every rendered app file changes with the theme: an output identical for
+// two themes means some app ignores the global theme.
+func TestEveryOutputFollowsTheTheme(t *testing.T) {
+	ts := Themes(sandboxEnv(t))
+	base := ThemeOutputs(ts[0], "")
+	for _, th := range ts[1:] {
+		for i, o := range ThemeOutputs(th, "") {
+			strip := func(s string) string { return strings.ReplaceAll(s, "\""+th.Name+"\"", "\""+ts[0].Name+"\"") }
+			if strip(o.Content) == base[i].Content {
+				t.Errorf("%s/%s is the same for %s and %s", o.Module, o.Rel, ts[0].Name, th.Name)
+			}
+		}
+	}
+}

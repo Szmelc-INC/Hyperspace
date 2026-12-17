@@ -59,6 +59,7 @@ never'
 --monitor
 -M
 --fit
+--set
 --icon
 --no-verify
 --no-reload
@@ -172,6 +173,7 @@ border_angle' ;;
     wall)
       if [ -z "$sub" ]; then words='show
 set
+add
 pick
 random
 clear
@@ -180,6 +182,7 @@ restore
 stop'
       else case $sub in
         set) mapfile -t COMPREPLY < <(compgen -f -- "$cur"); return ;;
+        add) mapfile -t COMPREPLY < <(compgen -f -- "$cur"); return ;;
         random) words='image
 video' ;;
         list) words='image

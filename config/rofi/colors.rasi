@@ -15,7 +15,7 @@
     accent-text:   #7aa2f7ff;
     accent-alt:    #b4befeff;
     highlight:     #b4befeff;
-    on-highlight:  #000000ff;
+    on-highlight:  #1e1e2eff;
     danger:        #f38ba8ff;
     on-danger:     #1e1e2eff;
     danger-text:   #f38ba8ff;
