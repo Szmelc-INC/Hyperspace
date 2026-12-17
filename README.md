@@ -182,7 +182,10 @@ bright → normal). Built-ins: `midnight` (the original look, default),
 tmux loads `~/.tmux.conf` first and `~/.config/tmux/tmux.conf` after it, so
 the tmux module only sets the look and leaves your keys alone. GTK and Qt apps
 read their colors at start: restart them after a theme change. Qt apps need
-`QT_QPA_PLATFORMTHEME=qt6ct` (or qt5ct). The palette is kept to one accent
+`QT_QPA_PLATFORMTHEME=qt6ct` (or qt5ct; the qt6ct plugin answers to both) and no
+Kvantum: the shipped `QT_STYLE_OVERRIDE=kvantum` entry is off (`skip`), turn it
+back on with `hyperspace hypr toggle env QT_STYLE_OVERRIDE` (Kvantum then
+replaces the palette). The palette is kept to one accent
 hue plus the theme's ok/warn/danger; nothing in the renders is rainbow.
 
 kitty's own settings stay in `kitty.conf`; machine-local overrides go to

@@ -14,7 +14,12 @@ return {
         desc  = "Electron apps native on Wayland (no XWayland clipboard bridge)",
     },
     { name = "QT_QPA_PLATFORMTHEME", value = "qt5ct" },
-    { name = "QT_STYLE_OVERRIDE", value = "kvantum" },
+    {
+        name  = "QT_STYLE_OVERRIDE",
+        value = "kvantum",
+        skip  = true,
+        desc  = "Off: Kvantum replaces the qt5ct/qt6ct palette of the global theme. Turn on: hyperspace hypr toggle env QT_STYLE_OVERRIDE",
+    },
     { name = "XDG_CURRENT_DESKTOP", value = "Hyprland" },
     { name = "GTK_THEME", value = "Materia-dark" },
 }

@@ -30,7 +30,7 @@
 	<name>Copy Path</name>
 	<submenu></submenu>
 	<unique-id>hyperspace-copy-path</unique-id>
-	<command>sh -c 'printf %%s "$1" | wl-copy' _ %f</command>
+	<command>wl-copy -- %f</command>
 	<description>Copy the full path to the clipboard</description>
 	<range></range>
 	<patterns>*</patterns>
