@@ -1,0 +1,44 @@
+/* Wallpaper picker ('hyperspace menu wall'): grid of thumbnails.
+   Colors: ~/.config/rofi/colors.rasi (rendered from the active theme). */
+@import "~/.config/rofi/themes/hyperspace.rasi"
+
+configuration {
+    show-icons:     true;
+    hover-select:   true;
+    me-select-entry: "MousePrimary";
+    me-accept-entry: "!MousePrimary";
+}
+
+* {
+    font: "JetBrainsMono Nerd Font 11";
+}
+
+window {
+    width: 1100px;
+    border-radius: 10;
+}
+
+listview {
+    columns: 4;
+    lines: 3;
+    flow: horizontal;
+    fixed-columns: true;
+    spacing: 10;
+    scrollbar: true;
+}
+
+element {
+    orientation: vertical;
+    padding: 8;
+    spacing: 6;
+}
+
+element-icon {
+    size: 200px;
+    margin: 0;
+    horizontal-align: 0.5;
+}
+
+element-text {
+    horizontal-align: 0.5;
+}

@@ -5,7 +5,7 @@ _hyperspace() {
   for w in "${COMP_WORDS[@]:1:COMP_CWORD-1}"; do
     if [ $skip = 1 ]; then skip=0; continue; fi
     case $w in
-      --from|--profile|-p|--note|-m|--desc|-d|--opts|-o|--root|--target|--home|--config|-c|--color) skip=1 ;;
+      --from|--profile|-p|--note|-m|--desc|-d|--opts|-o|--monitor|-M|--fit|--icon|--root|--target|--home|--config|-c|--color) skip=1 ;;
       -*) ;;
       *) if [ -z "$cmd" ]; then cmd=$w; elif [ -z "$sub" ]; then sub=$w; fi ;;
     esac
@@ -18,6 +18,14 @@ _hyperspace() {
     -m|--note) return ;;
     -d|--desc) return ;;
     -o|--opts) return ;;
+    -M|--monitor) words=$(hyperspace __complete monitors 2>/dev/null)
+      mapfile -t COMPREPLY < <(compgen -W "$words" -- "$cur"); return ;;
+    --fit) words='cover
+contain
+tile
+fill'
+      mapfile -t COMPREPLY < <(compgen -W "$words" -- "$cur"); return ;;
+    --icon) return ;;
     --root) mapfile -t COMPREPLY < <(compgen -d -- "$cur"); return ;;
     --target) mapfile -t COMPREPLY < <(compgen -d -- "$cur"); return ;;
     --home) mapfile -t COMPREPLY < <(compgen -d -- "$cur"); return ;;
@@ -48,6 +56,10 @@ never'
 -d
 --opts
 -o
+--monitor
+-M
+--fit
+--icon
 --no-verify
 --no-reload
 --root
@@ -63,7 +75,15 @@ never'
 -V'
   else
   case $cmd in
-    "") words='list
+    "") words='theme
+wall
+notify
+bar
+fav
+preset
+menu
+desk
+list
 status
 diff
 install
@@ -88,6 +108,144 @@ profile
 prune
 session
 pkg' ;;
+    theme)
+      if [ -z "$sub" ]; then words='show
+list
+use
+apply
+set
+new
+edit
+from-image
+rm
+roles'
+      else case $sub in
+        show) words=$(hyperspace __complete themes 2>/dev/null) ;;
+        use) words=$(hyperspace __complete themes 2>/dev/null) ;;
+        set) words='bg
+bg_alt
+surface
+line
+fg
+fg_dim
+accent
+on_accent
+accent_text
+accent_alt
+highlight
+on_highlight
+danger
+on_danger
+danger_text
+warn
+ok
+border_a
+border_b
+border_inactive
+shadow
+opacity
+bar_opacity
+border_angle' ;;
+        new) words=$(hyperspace __complete themes 2>/dev/null) ;;
+        edit) words=$(hyperspace __complete themes 2>/dev/null) ;;
+        from-image) mapfile -t COMPREPLY < <(compgen -f -- "$cur"); return ;;
+        rm) words=$(hyperspace __complete themes 2>/dev/null) ;;
+      esac; fi ;;
+    wall)
+      if [ -z "$sub" ]; then words='show
+set
+pick
+random
+clear
+list
+restore
+stop'
+      else case $sub in
+        set) mapfile -t COMPREPLY < <(compgen -f -- "$cur"); return ;;
+        random) words='image
+video' ;;
+        list) words='image
+video' ;;
+      esac; fi ;;
+    notify)
+      if [ -z "$sub" ]; then words='status
+pause
+resume
+toggle
+history
+pick
+pop
+close
+clear
+test
+set
+get
+unset
+rules
+rule
+waybar'
+      else case $sub in
+        test) words='low
+normal
+critical
+all' ;;
+      esac; fi ;;
+    bar)
+      if [ -z "$sub" ]; then words='show
+use
+edit
+reload'
+      else case $sub in
+        use) words=$(hyperspace __complete bars 2>/dev/null) ;;
+        edit) words=$(hyperspace __complete bars 2>/dev/null) ;;
+      esac; fi ;;
+    fav)
+      if [ -z "$sub" ]; then words='list
+add
+rm
+run'
+      else case $sub in
+        add) return ;;
+        rm) words=$(hyperspace __complete favs 2>/dev/null) ;;
+        run) words=$(hyperspace __complete favs 2>/dev/null) ;;
+      esac; fi ;;
+    preset)
+      if [ -z "$sub" ]; then words='list
+show
+apply
+save
+rm'
+      else case $sub in
+        show) words=$(hyperspace __complete presets 2>/dev/null) ;;
+        apply) words=$(hyperspace __complete presets 2>/dev/null) ;;
+        save) words='theme
+wall
+bar
+dunst' ;;
+        rm) words=$(hyperspace __complete presets 2>/dev/null) ;;
+      esac; fi ;;
+    menu) words='hub
+fav
+preset
+theme
+wall
+bar
+notify
+power' ;;
+    desk)
+      if [ -z "$sub" ]; then words='show
+get
+set
+unset
+apply
+path
+edit'
+      else case $sub in
+        apply) words='theme
+wall
+bar
+dunst' ;;
+      esac; fi ;;
     status) words='hypr
 waybar
 dunst
@@ -148,7 +306,15 @@ wallpapers' ;;
     completion) words='bash
 zsh
 fish' ;;
-    help) words='list
+    help) words='theme
+wall
+notify
+bar
+fav
+preset
+menu
+desk
+list
 status
 diff
 install

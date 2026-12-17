@@ -1,56 +1,105 @@
+# dunst, managed by Hyperspace
+#
+# Layers (later wins, see dunst(1) "drop-ins"):
+#   dunstrc                                this file: layout and behaviour
+#   dunstrc.d/10-hyperspace-colors.conf    colors of the active theme (rendered)
+#   dunstrc.d/20-hyperspace.conf           'hyperspace notify set <section.key> <value>'
+#   dunstrc.d/50-*.conf …                  your own drop-ins
+# Runtime control: hyperspace notify (pause/resume/toggle, history, pick, test).
+# Keys on Wayland come from Hyprland binds (dunst cannot grab keys there):
+#   SUPER+N do not disturb · SUPER+SHIFT+N notification center · CTRL+` last again
+
 [global]
+    monitor = 0
+    follow = mouse                   # show on the monitor with the cursor
+    force_xwayland = false           # native layer-shell
+    layer = overlay
+    origin = top-right
+    offset = (20, 40)
+    width = 400
+    height = (0, 300)
+    notification_limit = 6
+    indicate_hidden = yes
+    stack_duplicates = true
+    hide_duplicate_count = false
+
     font = JetBrainsMono Nerd Font 14
     markup = full
     format = "<b>%s</b>\n%b"
-    sort = yes
-    word_wrap = yes
     alignment = left
-    width = 400
-    offset = 20x40
-    origin = top-right
-    follow = mouse                   # pokaż powiadomienie na monitorze z kursorem (multi-monitor fix)
-    force_xwayland = false           # natywny layer-shell pod Wayland
-    transparency = 24                # ~rgba(30,30,46,0.96)
+    vertical_alignment = center
+    word_wrap = yes
+    ellipsize = middle
+    ignore_newline = no
+    show_age_threshold = 60
+    sort = yes
+    enable_posix_regex = true
+
     corner_radius = 5
     frame_width = 2
-    frame_color = "#313244"          # @border
+    frame_color = "#313244"          # overridden by the theme drop-in
     separator_color = frame
-    padding = 6                      # window/mainbox padding
-    horizontal_padding = 8
-    gap_size = 4                     # listview spacing
     separator_height = 2
-    idle_threshold = 120
-    sticky_history = yes
-    history_length = 20
-    show_indicators = yes
+    padding = 6
+    horizontal_padding = 8
+    text_icon_padding = 10
+    gap_size = 4
+
+    progress_bar = true
+    progress_bar_height = 8
+    progress_bar_frame_width = 0
+    progress_bar_min_width = 150
+    progress_bar_max_width = 380
+    progress_bar_corner_radius = 4
+
     icon_position = left
     min_icon_size = 36
     max_icon_size = 56
     icon_theme = Papirus
-    show_age_threshold = 60
+    enable_recursive_icon_lookup = true
+
+    idle_threshold = 120
+    sticky_history = yes
+    history_length = 50
+    show_indicators = yes
+
+    dmenu = rofi -dmenu -p action -theme ~/.config/rofi/menu.rasi
+    browser = xdg-open
+    always_run_script = true
+    mouse_left_click = do_action, close_current
+    mouse_middle_click = close_all
+    mouse_right_click = close_current
 
 [urgency_low]
-    background = "#232339"           # entry/inputbar @bg-alt
-    foreground = "#ffffff"           # @fg
-    frame_color = "#313244"          # @border
+    background = "#232339"
+    foreground = "#ffffff"
+    frame_color = "#313244"
     timeout = 4
 
 [urgency_normal]
-    background = "#1e1e2e"           # main window @bg
-    foreground = "#ffffff"           # @fg
-    frame_color = "#7aa2f7"          # @accent
+    background = "#1e1e2e"
+    foreground = "#ffffff"
+    frame_color = "#7aa2f7"
     timeout = 7
 
 [urgency_critical]
-    background = "#f38ba8"           # @alert
-    foreground = "#1e1e2e"           # dark text for alert bg
-    frame_color = "#f38ba8"          # @alert
+    background = "#f38ba8"
+    foreground = "#1e1e2e"
+    frame_color = "#f38ba8"
     timeout = 0
 
-# UWAGA: sekcja [shortcuts] została usunięta.
-# Pod Wayland/Hyprland dunst NIE potrafi przechwytywać skrótów klawiszowych.
-# Skróty realizuj przez bindy Hyprland wywołujące dunstctl, np. w hyprland.conf:
-#   bind = CTRL, SPACE,  exec, dunstctl close
-#   bind = CTRL SHIFT, SPACE, exec, dunstctl close-all
-#   bind = CTRL, grave,  exec, dunstctl history-pop
-#   bind = CTRL, period, exec, dunstctl context
+# ── rules (toggle at runtime: hyperspace notify rule <name> toggle) ──────────
+
+# Volume/brightness notifications replace each other instead of stacking
+# (send with: notify-send -h string:x-dunst-stack-tag:volume -h int:value:42 …)
+[osd]
+    stack_tag = volume
+    timeout = 2
+    history_ignore = yes
+
+# Music players: quiet and short
+[media]
+    appname = "^(Spotify|spotify|mpv|Music)$"
+    urgency = low
+    timeout = 3
+    history_ignore = yes

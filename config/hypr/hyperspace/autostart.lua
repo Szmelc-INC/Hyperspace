@@ -10,7 +10,10 @@ return {
     },
     { cmd = "systemctl --user start graphical-session.target || true" },
     { cmd = "waybar & dunst", desc = "Status bar and notifications" },
-    { cmd = "hyprpaper", desc = "Wallpaper" },
+    {
+        cmd  = "hyperspace wall restore || hyprpaper",
+        desc = "Wallpapers: hyprpaper + mpvpaper videos from the desktop state",
+    },
     {
         cmd  = "/usr/lib/polkit-gnome/polkit-gnome-authentication-agent-1",
         desc = "Polkit agent (xdg-desktop-portal-hyprland is D-Bus activated)",

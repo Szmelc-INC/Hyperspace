@@ -2,6 +2,7 @@ package cli
 
 import (
 	"fmt"
+	"github.com/sernik77/hyperspace/internal/desk"
 	"os"
 	"path/filepath"
 	"sort"
@@ -235,6 +236,11 @@ func cmdProfile(c *Ctx, args []string) error {
 		}
 		if id != "" {
 			ui.Info("%s %s", ui.Dim("backup:"), id)
+		}
+		if rep, err := RerenderDesk(e, ms); err != nil {
+			ui.Warn("desktop render: %v", err)
+		} else if len(rep.Written) > 0 {
+			ui.Info("  %s %d include file(s) from the desktop state", ui.Dim("rendered"), len(rep.Written))
 		}
 		if c.Opt.AutoReload {
 			for _, m := range ms {
@@ -590,6 +596,29 @@ func cmdComplete(c *Ctx, args []string) error {
 	}
 	var out []string
 	switch args[0] {
+	case "themes":
+		for _, t := range desk.Themes(c.Env) {
+			out = append(out, t.Name)
+		}
+	case "presets":
+		for _, p := range desk.Presets(c.Env) {
+			out = append(out, p.Name)
+		}
+	case "bars":
+		if d, err := desk.Open(c.Env); err == nil {
+			out = d.Layouts()
+		}
+	case "favs":
+		if d, err := desk.Open(c.Env); err == nil {
+			for _, f := range d.Favs() {
+				out = append(out, f.ID)
+			}
+		}
+	case "monitors":
+		out = append(out, "all")
+		for _, m := range desk.Monitors(c.Env) {
+			out = append(out, m.Name)
+		}
 	case "profiles":
 		for _, p := range c.Env.Profiles() {
 			out = append(out, p.Name)

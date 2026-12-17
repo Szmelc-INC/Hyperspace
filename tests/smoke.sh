@@ -70,7 +70,7 @@ ok "bind add rejects unknown dispatchers"
 hs bind add '$mainMod + Q' window.close >/dev/null 2>&1
 if hs bind conflicts >/dev/null; then fail "bind conflicts should exit 1"; fi
 ok "bind conflicts finds duplicate keys"
-hs bind rm '#58' >/dev/null && hs bind toggle '$mainMod + T' >/dev/null
+hs bind rm '#63' >/dev/null && hs bind toggle '$mainMod + T' >/dev/null
 hs --json bind list | python3 -c 'import json,sys; assert [b for b in json.load(sys.stdin) if b["keys"]=="$mainMod + T"][0]["active"] is False' \
   && ok "bind toggle sets skip" || fail "bind toggle sets skip"
 hs bind move '$mainMod + T' up >/dev/null && hs bind rm '$mainMod + T' >/dev/null
@@ -126,5 +126,63 @@ hs -y prune 2 >/dev/null && [ "$(hs --json backups | python3 -c 'import json,sys
 for c in bind hypr profile session pkg set options; do "$HS" help "$c" | grep -q "$c" || fail "help $c"; done
 ok "per-command help for new commands"
 "$HS" __complete commands | grep -qx profile && ok "__complete commands" || fail "__complete commands"
+
+# ── desktop layer: themes, bar, notifications, wallpapers, presets ─────────
+C="$SBX/.config"
+hs -y --copy install waybar rofi dunst wlogout fuzzel >/dev/null
+hs theme list | grep -q '^ *szmelc' && ok "theme list" || fail "theme list"
+hs --json theme show | python3 -c 'import json,sys; d=json.load(sys.stdin); assert d["name"]=="midnight" and d["colors"]["accent"]=="#7aa2f7"' \
+  && ok "default theme is midnight" || fail "default theme"
+hs -y theme use szmelc >/dev/null
+grep -q 'theme "szmelc"' "$C/waybar/colors.css" && grep -q '#105c5cff' "$C/rofi/colors.rasi" \
+  && grep -q '0b0b0b' "$C/fuzzel/fuzzel_theme.ini" && grep -q 'rgba(0b0b0bff)' "$C/hypr/hyprlock/colors.conf" \
+  && grep -q '"#750f0fff"' "$C/dunst/dunstrc.d/10-hyperspace-colors.conf" && grep -q '@define-color wl_' "$C/wlogout/colors.css" \
+  && ok "theme use renders every component" || fail "theme use renders every component"
+grep -q 'rgba(1f8a8aee)' "$C/hypr/hyperspace/settings.lua" && ok "theme sets Hyprland borders" || fail "theme sets Hyprland borders"
+hs status waybar rofi dunst wlogout fuzzel >/dev/null && ok "rendered files are not drift" || fail "rendered files are not drift"
+hs theme set accent '#123456' >/dev/null && grep -q '^accent *= #123456' "$C/hyperspace/themes/szmelc.conf" \
+  && grep -q '#123456' "$C/waybar/colors.css" && ok "theme set forks and applies" || fail "theme set"
+if hs theme set accent nope 2>/dev/null; then fail "theme set accepts bad colors"; fi
+ok "theme set rejects bad colors"
+hs theme new mine >/dev/null && hs theme list | grep -q '^ *mine' && hs -y theme rm mine >/dev/null && ok "theme new/rm" || fail "theme new/rm"
+hs bar use minimal >/dev/null && grep -q 'bar layout "minimal"' "$C/waybar/layout.jsonc" && ok "bar use" || fail "bar use"
+if hs bar use nope 2>/dev/null; then fail "bar use accepts unknown layouts"; fi
+[ "$(hs desk get bar)" = minimal ] && ok "bar use rejects unknown layouts" || fail "bar kept"
+for l in "$ROOT"/config/waybar/layouts/*.jsonc "$ROOT"/config/waybar/modules.jsonc "$ROOT"/config/waybar/config; do
+  sed 's#^ *//.*##' "$l" | python3 -c 'import json,sys; json.load(sys.stdin)' || fail "jsonc $l"
+done
+ok "waybar layouts are valid JSON"
+hs notify set global.timeout 5 >/dev/null && grep -q 'timeout = 5' "$C/dunst/dunstrc.d/20-hyperspace.conf" && ok "notify set" || fail "notify set"
+hs notify unset global.timeout >/dev/null && ! grep -q 'timeout' "$C/dunst/dunstrc.d/20-hyperspace.conf" && ok "notify unset" || fail "notify unset"
+hs notify waybar | python3 -c 'import json,sys; assert json.load(sys.stdin)["class"]=="off"' && ok "notify waybar json" || fail "notify waybar"
+if hs notify pause 2>/dev/null; then fail "notify pause touched dunst from a sandbox"; fi
+ok "notify never touches dunst in a sandbox"
+hs --monitor DP-1 --fit contain wall set "$SBX/Pictures/Wallpapers/snakes.png" >/dev/null \
+  && grep -q 'monitor = DP-1' "$C/hypr/hyprpaper.conf" && grep -q 'fit_mode = contain' "$C/hypr/hyprpaper.conf" \
+  && ok "wall set per monitor" || fail "wall set per monitor"
+touch "$SBX/Pictures/Wallpapers/loop.mp4" "$SBX/Pictures/Wallpapers/page.html"
+hs --monitor DP-2 wall set "$SBX/Pictures/Wallpapers/loop.mp4" >/dev/null && ! grep -q loop.mp4 "$C/hypr/hyprpaper.conf" \
+  && ok "videos stay out of hyprpaper.conf" || fail "videos stay out of hyprpaper.conf"
+if hs wall set "$SBX/Pictures/Wallpapers/page.html" 2>/dev/null; then fail "wall set accepts html"; fi
+ok "wall set rejects non-media"
+hs wall list | grep -q 'video .*loop.mp4' && ! hs wall list | grep -q page.html && ok "wall list" || fail "wall list"
+hs --json wall show | python3 -c 'import json,sys; a=json.load(sys.stdin)["assignments"]; assert {w["monitor"] for w in a}=={"*","DP-1","DP-2"}' \
+  && ok "wall show --json" || fail "wall show --json"
+hs --monitor DP-2 wall clear >/dev/null && ! grep -q 'wall.DP-2' "$C/hyperspace/desktop.conf" && ok "wall clear" || fail "wall clear"
+hs preset save mine theme bar >/dev/null && hs preset apply focus >/dev/null && [ "$(hs desk get theme)" = mono ] \
+  && [ "$(hs desk get bar)" = minimal ] && grep -q 'notification_limit = 2' "$C/dunst/dunstrc.d/20-hyperspace.conf" \
+  && ok "preset apply" || fail "preset apply"
+hs preset apply mine >/dev/null && [ "$(hs desk get theme)" = szmelc ] && ok "preset save/apply round trip" || fail "preset round trip"
+hs fav add btop kitty -e btop --icon utilities-system-monitor >/dev/null && hs fav list | grep -q 'kitty -e btop' \
+  && hs fav rm btop >/dev/null && ! hs fav list | grep -q btop && hs fav list | grep -q terminal && ok "fav add/rm keeps defaults" || fail "fav add/rm"
+if hs desk set bogus 1 2>/dev/null; then fail "desk set accepts unknown keys"; fi
+ok "desk set rejects unknown keys"
+echo garbage > "$C/waybar/colors.css"
+hs -y install waybar >/dev/null && grep -q 'theme "szmelc"' "$C/waybar/colors.css" && ok "install re-renders from the state" || fail "install re-renders"
+if hs menu 2>/dev/null; then fail "menu ran in a sandbox"; fi
+ok "menus refuse to run in a sandbox"
+"$HS" --home "$SBX" __complete themes | grep -qx szmelc && "$HS" __complete fits | grep -qx cover && ok "__complete desktop kinds" || fail "__complete desktop kinds"
+for c in theme wall notify bar fav preset menu desk; do "$HS" help "$c" | grep -q "$c" || fail "help $c"; done
+ok "help for desktop commands"
 
 echo "1..$pass"

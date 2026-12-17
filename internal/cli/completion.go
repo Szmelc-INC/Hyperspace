@@ -2,6 +2,7 @@ package cli
 
 import (
 	"fmt"
+	"github.com/sernik77/hyperspace/internal/desk"
 	"strings"
 
 	"github.com/sernik77/hyperspace/internal/core"
@@ -30,6 +31,22 @@ func staticValues(kind string) ([]string, bool) {
 		return dispatcherNames(), true
 	case "collections":
 		return collectionNames(), true
+	case "fits":
+		return desk.Fits, true
+	case "kinds":
+		return []string{"image", "video"}, true
+	case "urgencies":
+		return []string{"low", "normal", "critical", "all"}, true
+	case "parts", "categories":
+		return []string{"theme", "wall", "bar", "dunst"}, true
+	case "menus":
+		return menuNames, true
+	case "roles":
+		var out []string
+		for _, r := range desk.Roles {
+			out = append(out, r.Name)
+		}
+		return out, true
 	}
 	return nil, false
 }
