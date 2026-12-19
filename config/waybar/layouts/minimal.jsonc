@@ -5,7 +5,8 @@
     "height": 30,
     "spacing": 0,
     "modules-left": [
-        "custom/hyperspace",
+        // Panel button, hidden. To bring it back: uncomment, then 'hyperspace bar reload'.
+        // "custom/hyperspace",
         "hyprland/workspaces"
     ],
     "modules-center": [

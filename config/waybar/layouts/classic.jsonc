@@ -2,7 +2,8 @@
 {
     "layer": "top",
     "modules-left": [
-        "custom/hyperspace",
+        // Panel button, hidden. To bring it back: uncomment, then 'hyperspace bar reload'.
+        // "custom/hyperspace",
         "hyprland/workspaces"
     ],
     "modules-center": [
@@ -13,7 +14,7 @@
         "tray",
         "wireplumber",
         "bluetooth",
-        "network",
+        "custom/net",
         "custom/cpumem",
         "battery",
         "custom/power"
