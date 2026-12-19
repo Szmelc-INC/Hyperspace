@@ -33,7 +33,7 @@ func init() {
 			Long: "List snapshots with id, file count, reason and label. Supports --json."},
 		&Command{Name: "restore", Args: "<id>", Short: "Restore a snapshot", Group: "Profiles & state", Comp: "snapshots", Run: cmdRestore,
 			Long: "Put a snapshot back in place. The current state is snapshotted first."},
-		&Command{Name: "doctor", Short: "Check programs, Hyprland version, config and dead paths", Group: "System", Run: cmdDoctor,
+		&Command{Name: "wizard", Short: "Check programs, Hyprland version, config and dead paths", Group: "System", Run: cmdWizard,
 			Long: "Check programs, Hyprland >= 0.57 (Lua config), Hyprland --verify-config on the\nrepo config, and paths referenced by configs that do not exist.\nSupports --json. Exit code 1 on problems."},
 		&Command{Name: "completion", Args: "bash|zsh|fish", Short: "Print a completion script", Group: "Meta", Comp: "shells", Run: cmdCompletion, NoEnv: true},
 		&Command{Name: "version", Short: "Print version", Group: "Meta", NoEnv: true, Run: func(*Ctx, []string) error {
@@ -300,8 +300,8 @@ func cmdRestore(c *Ctx, args []string) error {
 	return nil
 }
 
-func cmdDoctor(c *Ctx, _ []string) error {
-	r := c.Env.Doctor(c.verifyRepo)
+func cmdWizard(c *Ctx, _ []string) error {
+	r := c.Env.Wizard(c.verifyRepo)
 	if c.Opt.JSON {
 		printJSON(r)
 	} else {

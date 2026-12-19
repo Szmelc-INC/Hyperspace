@@ -46,7 +46,7 @@ echo "# local edit" >> "$SBX/.config/dunst/dunstrc"
 hs diff dunst | grep -q '^+# local edit' && ok "diff shows local edit" || fail "diff shows local edit"
 hs -n sync dunst | grep -q 'would:' && ok "sync dry-run" || fail "sync dry-run"
 
-hs --json doctor | python3 -c 'import json,sys; json.load(sys.stdin)' && ok "doctor --json" || fail "doctor --json"
+hs --json wizard | python3 -c 'import json,sys; json.load(sys.stdin)' && ok "wizard --json" || fail "wizard --json"
 
 for sh in bash zsh fish; do "$HS" completion "$sh" | cmp -s - "$ROOT/completions/$( case $sh in bash) echo hyperspace.bash ;; zsh) echo _hyperspace ;; fish) echo hyperspace.fish ;; esac )" \
   || fail "completions/$sh out of date: run 'make completions'"; done

@@ -8,7 +8,7 @@ packages. TUI (bubbletea/lipgloss/glamour) and CLI share one engine.
 
 | Path | Role |
 |------|------|
-| `internal/core` | `Env` (paths, config file), `Modules`, file state, install/sync/diff (`Plan`/`Apply`), snapshots, profiles, packages, doctor |
+| `internal/core` | `Env` (paths, config file), `Modules`, file state, install/sync/diff (`Plan`/`Apply`), snapshots, profiles, packages, wizard |
 | `internal/luadata` | parser + deterministic writer for Lua literal data (`return { … }`); keeps key order and number spelling (`0xee031111`) |
 | `internal/hypr` | data-file model (`Config`, `Collections`, settings flattening), option catalog from `/usr/share/hypr/stubs/hl.meta.lua`, `Verify` (staged `Hyprland --verify-config`), hyprctl helpers |
 | `internal/hypr/assets/loader.lua` | embedded loader; must equal `config/hypr/hyperspace/loader.lua` (tests check) |

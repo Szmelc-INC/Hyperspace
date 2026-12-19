@@ -401,7 +401,7 @@ var paletteCmds = []paletteCmd{
 	{"save-profile", "save the live configs as a profile: save-profile <name>"},
 	{"save-session", "save the open windows: save-session [name]"},
 	{"backup", "snapshot every live module: backup [label]"}, {"prune", "keep the newest N snapshots: prune [N]"},
-	{"doctor", "check programs, Hyprland and paths"}, {"user", "open user.lua in $EDITOR"},
+	{"wizard", "check programs, Hyprland and paths"}, {"user", "open user.lua in $EDITOR"},
 	{"edit-file", "open a data file in $EDITOR: edit-file binds"},
 	{"theme", "color theme for every component: theme <name>"}, {"preset", "apply a desktop preset: preset <name>"},
 	{"bar", "waybar layout: bar <full|minimal|classic|…>"}, {"wall", "wallpaper for all monitors: wall <file|folder|random>"},

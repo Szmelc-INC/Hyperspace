@@ -45,7 +45,7 @@ ${C_B}COMMANDS${C_0}
   ${C_ACC}del${C_0}                  pick history entries to delete
   ${C_ACC}clear${C_0}  [-y]           wipe the whole history
   ${C_ACC}status${C_0} [--json]       watcher state, current offer, history size
-  ${C_ACC}doctor${C_0} [--fix]        detect clipboard daemons that fight over the selection
+  ${C_ACC}wizard${C_0} [--fix]        detect clipboard daemons that fight over the selection
   ${C_ACC}start${C_0} | ${C_ACC}stop${C_0} | ${C_ACC}restart${C_0}  control the watcher services
   ${C_ACC}completion${C_0} <zsh|bash|fish>  print a shell completion script
 
@@ -72,7 +72,7 @@ help_cmd() {
     del)    echo "clip del — pick entries in fuzzel to remove from history." ;;
     clear)  echo "clip clear [-y] — wipe the history (asks unless -y)." ;;
     status) echo "clip status [--json] — services, current MIME offer, history size." ;;
-    doctor) echo "clip doctor [--fix] — find conflicting clipboard daemons; --fix stops them and (re)starts the watchers." ;;
+    wizard) echo "clip wizard [--fix] — find conflicting clipboard daemons; --fix stops them and (re)starts the watchers." ;;
     completion) echo "clip completion <zsh|bash|fish> — print completion script." ;;
     *)      echo "clip $1 — see clip --help" ;;
   esac
@@ -177,7 +177,7 @@ cmd_status() {
   else printf '  %s%-26s%s %snone%s\n' "$C_SIL" "conflicting daemons" "$C_0" "$C_OK" "$C_0"; fi
 }
 
-cmd_doctor() {
+cmd_wizard() {
   local fix=0 bad=0 p u; [[ ${1-} == --fix ]] && fix=1
   for p in $(conflicts_running); do
     bad=1; warn "$p is running — it reads or re-owns the selection and can stall pastes"
@@ -198,14 +198,14 @@ cmd_doctor() {
   if timeout "$READ_TIMEOUT" wl-paste -l >/dev/null 2>&1 || [[ $? -ne 124 ]]; then ok "clipboard source answers"
   else bad=1; warn "clipboard source does not answer (timeout ${READ_TIMEOUT}s) — copy again from the source app"; fi
   ((bad)) || ok "clipboard stack is clean"
-  ((bad && !fix)) && echo "run ${C_ACC}clip doctor --fix${C_0} to repair"
+  ((bad && !fix)) && echo "run ${C_ACC}clip wizard --fix${C_0} to repair"
   return 0
 }
 
 cmd_svc() { systemctl --user "$1" "${UNITS[@]}" && ok "$1: ${UNITS[*]}"; }
 
 cmd_completion() {
-  local cmds="pick list get copy paste del clear status doctor start stop restart completion"
+  local cmds="pick list get copy paste del clear status wizard start stop restart completion"
   case ${1-} in
     zsh) cat <<'EOF'
 #compdef clip
@@ -220,7 +220,7 @@ _clip() {
     'del:pick entries to delete'
     'clear:wipe history'
     'status:watcher state and history size'
-    'doctor:detect conflicting clipboard daemons'
+    'wizard:detect conflicting clipboard daemons'
     'start:start watchers' 'stop:stop watchers' 'restart:restart watchers'
     'completion:print shell completion'
   )
@@ -231,7 +231,7 @@ _clip() {
     args) case $words[1] in
       list) _arguments '-n[limit]:count' '--json[JSON output]' ;;
       status) _arguments '--json[JSON output]' ;;
-      doctor) _arguments '--fix[stop conflicts and start watchers]' ;;
+      wizard) _arguments '--fix[stop conflicts and start watchers]' ;;
       clear) _arguments '-y[do not ask]' ;;
       completion) _values 'shell' zsh bash fish ;;
     esac ;;
@@ -247,7 +247,7 @@ _clip() {
   case \$prev in
     list) COMPREPLY=(\$(compgen -W "-n --json" -- "\$cur")) ;;
     status) COMPREPLY=(\$(compgen -W "--json" -- "\$cur")) ;;
-    doctor) COMPREPLY=(\$(compgen -W "--fix" -- "\$cur")) ;;
+    wizard) COMPREPLY=(\$(compgen -W "--fix" -- "\$cur")) ;;
     clear) COMPREPLY=(\$(compgen -W "-y" -- "\$cur")) ;;
     completion) COMPREPLY=(\$(compgen -W "zsh bash fish" -- "\$cur")) ;;
   esac
@@ -263,7 +263,7 @@ complete -c clip -s V -l version -d version
 complete -c clip -l no-color -d "disable colors"
 complete -c clip -n "__fish_seen_subcommand_from list" -s n -d limit
 complete -c clip -n "__fish_seen_subcommand_from list status" -l json -d "JSON output"
-complete -c clip -n "__fish_seen_subcommand_from doctor" -l fix -d "repair"
+complete -c clip -n "__fish_seen_subcommand_from wizard" -l fix -d "repair"
 complete -c clip -n "__fish_seen_subcommand_from clear" -s y -d "do not ask"
 complete -c clip -n "__fish_seen_subcommand_from completion" -a "zsh bash fish"
 EOF
@@ -286,7 +286,7 @@ case $cmd in
   del|delete|rm) cmd_del ;;
   clear|wipe) cmd_clear "$@" ;;
   status) cmd_status "$@" ;;
-  doctor) cmd_doctor "$@" ;;
+  wizard) cmd_wizard "$@" ;;
   start|stop|restart) cmd_svc "$cmd" ;;
   completion) cmd_completion "$@" ;;
   *) die "unknown command '$cmd' (see clip --help)" ;;
