@@ -70,7 +70,7 @@ ok "bind add rejects unknown dispatchers"
 hs bind add '$mainMod + Q' window.close >/dev/null 2>&1
 if hs bind conflicts >/dev/null; then fail "bind conflicts should exit 1"; fi
 ok "bind conflicts finds duplicate keys"
-hs bind rm '#63' >/dev/null && hs bind toggle '$mainMod + T' >/dev/null
+hs bind rm '#67' >/dev/null && hs bind toggle '$mainMod + T' >/dev/null
 hs --json bind list | python3 -c 'import json,sys; assert [b for b in json.load(sys.stdin) if b["keys"]=="$mainMod + T"][0]["active"] is False' \
   && ok "bind toggle sets skip" || fail "bind toggle sets skip"
 hs bind move '$mainMod + T' up >/dev/null && hs bind rm '$mainMod + T' >/dev/null
@@ -153,7 +153,7 @@ for l in "$ROOT"/config/waybar/layouts/*.jsonc "$ROOT"/config/waybar/modules.jso
 done
 ok "waybar layouts are valid JSON"
 for l in "$ROOT"/config/waybar/layouts/*.jsonc; do grep -q '"custom/hyperspace"\|"group/desk"' "$l" || fail "no panel button in $l"; done
-ok "every bar layout has the panel button"
+ok "every bar layout has the panel button (on, or commented out)"
 hs notify set global.timeout 5 >/dev/null && grep -q 'timeout = 5' "$C/dunst/dunstrc.d/20-hyperspace.conf" && ok "notify set" || fail "notify set"
 hs notify unset global.timeout >/dev/null && ! grep -q 'timeout' "$C/dunst/dunstrc.d/20-hyperspace.conf" && ok "notify unset" || fail "notify unset"
 hs notify waybar | python3 -c 'import json,sys; assert json.load(sys.stdin)["class"]=="off"' && ok "notify waybar json" || fail "notify waybar"

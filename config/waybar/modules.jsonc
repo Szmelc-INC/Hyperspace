@@ -124,7 +124,7 @@
         "format": " {volume}%",
         "format-muted": " Muted",
         "tooltip-format": "{node_name}",
-        "scroll-step": 5,
+        "scroll-step": 1,
         "on-click": "pwvucontrol",
         "on-click-right": "wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"
     },
@@ -134,6 +134,13 @@
         "format-disabled": " Off",
         "tooltip-format": "{controller_alias}\nConnected to: {device_alias}",
         "on-click": "blueman-manager"
+    },
+    "custom/net": {
+        // latency, or a big red X when there is no internet (see net.sh)
+        "exec": "~/.config/waybar/net.sh",
+        "return-type": "json",
+        "interval": 5,
+        "on-click": "kitty ping 1.1.1.1"
     },
     "network": {
         "format-wifi": " Wi-Fi",

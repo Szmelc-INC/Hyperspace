@@ -39,6 +39,7 @@ tooltip label {
 #clock,
 #wireplumber,
 #network,
+#custom-net,
 #battery,
 #tray,
 #bluetooth,
@@ -68,6 +69,7 @@ tooltip label {
 #clock:hover,
 #wireplumber:hover,
 #network:hover,
+#custom-net:hover,
 #battery:hover,
 #tray:hover,
 #bluetooth:hover,
@@ -176,6 +178,22 @@ window#waybar.empty #window {
 #network.disconnected,
 #bluetooth.disabled {
   color: @fg_dim;
+}
+
+#custom-net.warn {
+  color: @warn;
+}
+
+#custom-net.slow {
+  color: @danger_text;
+}
+
+/* No internet: impossible to miss */
+#custom-net.offline {
+  color: @on_danger;
+  background-color: @danger;
+  font-size: 20px;
+  font-weight: 700;
 }
 
 #battery.warning {
