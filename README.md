@@ -107,7 +107,7 @@ hyperspace pkg missing && hyperspace pkg install
 | Hyprland | `bind list\|show\|add\|set\|rm\|toggle\|run\|move\|conflicts\|dispatchers` · `set` · `get` · `unset` · `options` · `hypr list\|show\|add\|set\|rm\|toggle\|move\|verify\|fmt\|files\|upgrade\|cat` |
 | Profiles & state | `profile list\|save\|update\|apply\|switch\|diff\|status\|show\|current\|note\|rename\|copy\|rm\|export\|import` · `backup` · `backups` · `restore <id>` · `prune [keep]` · `session list\|save\|show\|restore\|rm` |
 | Desktop | `theme show\|list\|use\|apply\|set\|new\|edit\|from-image\|rm\|roles` · `wall show\|set\|pick\|random\|clear\|list\|restore\|stop` · `notify status\|pause\|resume\|toggle\|history\|pick\|pop\|close\|clear\|test\|set\|get\|unset\|rules\|rule\|waybar` · `bar show\|use\|edit\|reload` · `fav list\|add\|rm\|run` · `preset list\|show\|apply\|save\|rm` · `menu [name]` · `desk show\|get\|set\|unset\|apply\|path\|edit` |
-| System | `doctor` · `pkg list\|missing\|install\|remove\|add\|forget\|info` |
+| System | `wizard` · `pkg list\|missing\|install\|remove\|add\|forget\|info` |
 | Meta | `completion bash\|zsh\|fish` · `version` · `help [command]` |
 
 Quote a bind command that has its own flags as one argument —
@@ -253,7 +253,7 @@ makes exactly the same Hyprland calls as the original monolithic file.
 
 ## Known issues in the shipped configs
 
-`hyperspace doctor` reports these; they are kept so the configs stay faithful
+`hyperspace wizard` reports these; they are kept so the configs stay faithful
 to the live desktop they came from:
 
 - `hyprlock.conf` calls `hypr/hyprlock/check-capslock.sh` and `status.sh`, which don't exist.

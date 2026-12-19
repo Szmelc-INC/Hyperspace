@@ -983,8 +983,8 @@ func (m *model) runPalette(cmd, arg string) tea.Cmd {
 			return act(fmt.Sprintf("pruned %d snapshot(s)", len(old)), nil, tabProfiles)
 		})
 		return nil
-	case "doctor":
-		m.modal = newTextModal("Doctor", doctorMD(m.env))
+	case "wizard":
+		m.modal = newTextModal("Wizard", wizardMD(m.env))
 	case "user":
 		return m.editHyprFile(filepath.Join(m.hc.Dir, "user.lua"))
 	case "edit-file":
@@ -1012,8 +1012,8 @@ func (m *model) runPalette(cmd, arg string) tea.Cmd {
 	return nil
 }
 
-func doctorMD(e *core.Env) string {
-	r := e.Doctor(func() (string, error) {
+func wizardMD(e *core.Env) string {
+	r := e.Wizard(func() (string, error) {
 		v := hypr.Verify(filepath.Join(e.Root, "config", "hypr"), nil)
 		if !v.Ran {
 			return "skipped", nil

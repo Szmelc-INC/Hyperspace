@@ -1,5 +1,5 @@
 // Package core is the Hyperspace engine: paths, modules, file state,
-// install/sync/diff, snapshots, profiles, packages and the doctor.
+// install/sync/diff, snapshots, profiles, packages and the wizard.
 package core
 
 import (

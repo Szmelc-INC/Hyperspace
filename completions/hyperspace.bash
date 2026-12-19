@@ -94,7 +94,7 @@ reload
 backup
 backups
 restore
-doctor
+wizard
 completion
 version
 help
@@ -415,7 +415,7 @@ reload
 backup
 backups
 restore
-doctor
+wizard
 completion
 version
 help

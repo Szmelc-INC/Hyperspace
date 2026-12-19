@@ -11,7 +11,7 @@ import (
 	"strings"
 )
 
-// Report is the doctor result.
+// Report is the wizard result.
 type Report struct {
 	Root     string       `json:"root"`
 	Hyprland HyprCheck    `json:"hyprland"`
@@ -113,9 +113,9 @@ func (e *Env) ReferencedPaths() []string {
 	return out
 }
 
-// Doctor checks programs, the Hyprland version and referenced paths.
+// Wizard checks programs, the Hyprland version and referenced paths.
 // verify (may be nil) runs Hyprland --verify-config on the repo config.
-func (e *Env) Doctor(verify func() (string, error)) Report {
+func (e *Env) Wizard(verify func() (string, error)) Report {
 	r := Report{Root: e.Root, Programs: []ProgCheck{}, Paths: []PathCheck{}}
 	for _, p := range Catalog {
 		for _, b := range p.Bins {
