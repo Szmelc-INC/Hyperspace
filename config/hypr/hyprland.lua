@@ -1,5 +1,5 @@
 -- Hyprland config for Entropy Linux, managed by Hyperspace
--- By SilverX ~ Szmelc.INC — https://github.com/sernik77/hyperspace
+-- By SilverX ~ Szmelc.INC — https://github.com/Szmelc-INC/Hyperspace
 --
 -- Everything lives in ./hyperspace/*.lua as plain data:
 --   vars.lua      $variables ($mainMod, $terminal, …) used by the other files

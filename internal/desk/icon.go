@@ -10,7 +10,7 @@ import (
 	"path/filepath"
 	"strings"
 
-	"github.com/sernik77/hyperspace/internal/core"
+	"github.com/Szmelc-INC/Hyperspace/internal/core"
 )
 
 // ThemeIcon renders a small palette preview (cached by content) for menus.

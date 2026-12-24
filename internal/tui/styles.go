@@ -5,7 +5,7 @@ import (
 	"github.com/charmbracelet/glamour/styles"
 	"github.com/charmbracelet/lipgloss"
 
-	"github.com/sernik77/hyperspace/internal/ui"
+	"github.com/Szmelc-INC/Hyperspace/internal/ui"
 )
 
 // Styles are built after the config file set the palette (initStyles).

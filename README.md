@@ -1,6 +1,6 @@
 # Hyperspace
 
-[![CI](https://github.com/sernik77/hyperspace/actions/workflows/ci.yml/badge.svg)](https://github.com/sernik77/hyperspace/actions/workflows/ci.yml)
+[![CI](https://github.com/Szmelc-INC/Hyperspace/actions/workflows/ci.yml/badge.svg)](https://github.com/Szmelc-INC/Hyperspace/actions/workflows/ci.yml)
 ![Hyprland](https://img.shields.io/badge/Hyprland-0.57%2B%20(Lua)-105c5c)
 ![Go](https://img.shields.io/badge/Go-TUI%20%2B%20CLI-105c5c)
 ![Arch](https://img.shields.io/badge/Arch-PKGBUILD-c0c0c0)
@@ -38,12 +38,12 @@ tool, `hyperspace`, to manage all of it — a **TUI** for everyday use and a
 
 ```sh
 # Arch
-git clone https://github.com/sernik77/hyperspace && cd hyperspace
+git clone https://github.com/Szmelc-INC/Hyperspace && cd hyperspace
 makepkg -si
 
 # Nix
-nix run github:sernik77/hyperspace
-nix profile install github:sernik77/hyperspace
+nix run github:Szmelc-INC/Hyperspace
+nix profile install github:Szmelc-INC/Hyperspace
 
 # From a checkout
 make build && ./build/hyperspace

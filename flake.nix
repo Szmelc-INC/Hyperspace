@@ -55,7 +55,7 @@
 
           meta = with pkgs.lib; {
             description = "All-in-one Hyprland environment: modular Lua config with a TUI/CLI manager";
-            homepage = "https://github.com/sernik77/hyperspace";
+            homepage = "https://github.com/Szmelc-INC/Hyperspace";
             license = licenses.mit;
             platforms = platforms.linux;
             mainProgram = "hyperspace";

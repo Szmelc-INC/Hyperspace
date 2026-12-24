@@ -1,4 +1,4 @@
-module github.com/sernik77/hyperspace
+module github.com/Szmelc-INC/Hyperspace
 
 go 1.26
 

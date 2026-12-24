@@ -7,8 +7,8 @@ import (
 	"path/filepath"
 	"strings"
 
-	"github.com/sernik77/hyperspace/internal/core"
-	"github.com/sernik77/hyperspace/internal/ui"
+	"github.com/Szmelc-INC/Hyperspace/internal/core"
+	"github.com/Szmelc-INC/Hyperspace/internal/ui"
 )
 
 func init() {

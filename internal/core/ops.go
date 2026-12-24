@@ -12,7 +12,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/sernik77/hyperspace/internal/ui"
+	"github.com/Szmelc-INC/Hyperspace/internal/ui"
 )
 
 // FileOp is one planned file copy/link.

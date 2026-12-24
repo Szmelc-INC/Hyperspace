@@ -9,7 +9,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/sernik77/hyperspace/internal/core"
+	"github.com/Szmelc-INC/Hyperspace/internal/core"
 )
 
 // WaybarSignal refreshes the bar's custom/notifications module

@@ -2,7 +2,7 @@ package cli
 
 import (
 	"fmt"
-	"github.com/sernik77/hyperspace/internal/desk"
+	"github.com/Szmelc-INC/Hyperspace/internal/desk"
 	"os"
 	"path/filepath"
 	"sort"
@@ -10,10 +10,10 @@ import (
 	"strings"
 	"time"
 
-	"github.com/sernik77/hyperspace/internal/core"
-	"github.com/sernik77/hyperspace/internal/hypr"
-	"github.com/sernik77/hyperspace/internal/session"
-	"github.com/sernik77/hyperspace/internal/ui"
+	"github.com/Szmelc-INC/Hyperspace/internal/core"
+	"github.com/Szmelc-INC/Hyperspace/internal/hypr"
+	"github.com/Szmelc-INC/Hyperspace/internal/session"
+	"github.com/Szmelc-INC/Hyperspace/internal/ui"
 )
 
 // TUI is set by main to avoid an import cycle (tui imports cli helpers).

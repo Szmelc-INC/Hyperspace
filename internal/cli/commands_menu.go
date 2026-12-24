@@ -10,7 +10,7 @@ import (
 
 	"golang.org/x/term"
 
-	"github.com/sernik77/hyperspace/internal/desk"
+	"github.com/Szmelc-INC/Hyperspace/internal/desk"
 )
 
 var menuNames = []string{"hub", "fav", "preset", "theme", "wall", "bar", "notify", "power"}
