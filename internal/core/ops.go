@@ -412,6 +412,11 @@ func (e *Env) Reload(m Module) (string, error) {
 		if running("kitty") {
 			return "reloaded", run("pkill", "-USR1", "-x", "kitty")
 		}
+	case "cava":
+		// USR2 reloads only the colors, so the visualizer keeps running
+		if running("cava") {
+			return "reloaded", run("pkill", "-USR2", "-x", "cava")
+		}
 	case "tmux":
 		// only when a server runs on the default socket
 		if has("tmux") && exec.Command("tmux", "has-session").Run() == nil {

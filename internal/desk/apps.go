@@ -378,6 +378,28 @@ func BtopTheme(t *Theme) string {
 	return b.String()
 }
 
+// ── cava ──────────────────────────────────────────────────────────────────
+
+// CavaTheme is a cava theme file: bars rise from a dim accent through the
+// accent to the highlight. The background stays unset so the terminal
+// (and its opacity) shows through.
+func CavaTheme(t *Theme) string {
+	c := func(role string) string { return Hex6(t.Get(role)) }
+	var b strings.Builder
+	b.WriteString(header(";", what(t)) + "\n[color]\n")
+	for _, p := range [][2]string{
+		{"foreground", c("accent_text")},
+		{"gradient_color_1", Mix(t.Get("bg"), t.Get("accent_text"), 0.45)},
+		{"gradient_color_2", c("accent_text")},
+		{"gradient_color_3", Mix(t.Get("accent_text"), t.Get("highlight"), 0.5)},
+		{"gradient_color_4", c("highlight")},
+	} {
+		fmt.Fprintf(&b, "%s = '%s'\n", p[0], p[1])
+	}
+	b.WriteString("gradient = 1\n")
+	return b.String()
+}
+
 // ── settings the apps own ─────────────────────────────────────────────────
 
 // PatchOutputs point settings files that apps own (and rewrite) at the
@@ -398,6 +420,9 @@ func (d *Desk) PatchOutputs() []Output {
 	}
 	if old := d.readLive("btop", "btop.conf"); old != "" {
 		out = append(out, Output{"btop", "btop.conf", SetConfLine(old, "color_theme", `"hyperspace"`)})
+	}
+	if old := d.readLive("cava", "config"); old != "" {
+		out = append(out, Output{"cava", "config", SetINI(old, "color", "theme", "'hyperspace'")})
 	}
 	return out
 }

@@ -41,6 +41,7 @@ var Modules = []Module{
 	{"qt5ct", "config/qt5ct", "cfg", "qt5ct", "Qt 5 color scheme (qt5ct)", "", "colors/hyperspace.conf"},
 	{"qt6ct", "config/qt6ct", "cfg", "qt6ct", "Qt 6 color scheme (qt6ct: FeatherPad and other Qt apps)", "", "colors/hyperspace.conf"},
 	{"btop", "config/btop", "cfg", "btop", "System monitor theme", "", "themes/hyperspace.theme"},
+	{"cava", "config/cava", "cfg", "cava", "Audio visualizer colors (theme)", "SIGUSR2", "themes/hyperspace"},
 	{"clip", "bin/clip", "bin", "clip", "Clipboard history picker (cliphist + fuzzel)", "", "."},
 	{"wallpapers", "assets/wallpapers", "wall", ".", "Wallpapers referenced by hyprpaper", "", ""},
 }

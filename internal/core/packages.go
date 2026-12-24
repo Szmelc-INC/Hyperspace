@@ -51,6 +51,7 @@ var Catalog = []Package{
 	{"tmux", []string{"tmux"}, "repo", "tmux", "Terminal multiplexer", false},
 	{"mpv", []string{"mpv"}, "repo", "mpv", "Video player", false},
 	{"btop", []string{"btop"}, "repo", "btop", "System monitor", false},
+	{"cava", []string{"cava"}, "repo", "cava", "Audio visualizer", false},
 	{"polkit-gnome", nil, "repo", "hypr", "Polkit agent (autostart)", false},
 }
 

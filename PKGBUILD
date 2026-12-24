@@ -31,6 +31,7 @@ optdepends=(
   'featherpad: editor (syntax colors)'
   'qt6ct: Qt 6 colors for FeatherPad and other Qt apps'
   'btop: system monitor (theme)'
+  'cava: audio visualizer (theme)'
   'cliphist: clipboard history for clip'
   'wl-clipboard: clipboard tools'
   'grim: screenshots'

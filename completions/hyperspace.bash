@@ -283,6 +283,7 @@ gtk4
 qt5ct
 qt6ct
 btop
+cava
 clip
 wallpapers' ;;
     diff) words='hypr
@@ -301,6 +302,7 @@ gtk4
 qt5ct
 qt6ct
 btop
+cava
 clip
 wallpapers' ;;
     install) words='hypr
@@ -319,6 +321,7 @@ gtk4
 qt5ct
 qt6ct
 btop
+cava
 clip
 wallpapers' ;;
     sync) words='hypr
@@ -337,6 +340,7 @@ gtk4
 qt5ct
 qt6ct
 btop
+cava
 clip
 wallpapers' ;;
     edit) words='hypr
@@ -355,6 +359,7 @@ gtk4
 qt5ct
 qt6ct
 btop
+cava
 clip
 wallpapers' ;;
     reload) words='hypr
@@ -373,6 +378,7 @@ gtk4
 qt5ct
 qt6ct
 btop
+cava
 clip
 wallpapers' ;;
     backup) words='hypr
@@ -391,6 +397,7 @@ gtk4
 qt5ct
 qt6ct
 btop
+cava
 clip
 wallpapers' ;;
     restore) words=$(hyperspace __complete snapshots 2>/dev/null) ;;

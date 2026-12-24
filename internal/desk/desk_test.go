@@ -365,3 +365,15 @@ func TestEveryOutputFollowsTheTheme(t *testing.T) {
 		}
 	}
 }
+
+// cava's own config only gets the theme key in [color]; the rest is kept.
+func TestCavaConfigPatch(t *testing.T) {
+	in := "[general]\nframerate = 60\n\n[color]\n; theme = 'none'\n; gradient = 1\n\n[smoothing]\n"
+	out := SetINI(in, "color", "theme", "'hyperspace'")
+	if !strings.Contains(out, "[color]\ntheme='hyperspace'\n; theme = 'none'") || !strings.Contains(out, "framerate = 60") {
+		t.Fatalf("unexpected patch:\n%s", out)
+	}
+	if again := SetINI(out, "color", "theme", "'hyperspace'"); again != out {
+		t.Errorf("patch is not idempotent:\n%s", again)
+	}
+}
