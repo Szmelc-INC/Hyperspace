@@ -116,6 +116,7 @@ func ThemeOutputs(t *Theme, hyprlockOld string) []Output {
 		{"qt6ct", "colors/hyperspace.conf", QtColors(t)},
 		{"btop", "themes/hyperspace.theme", BtopTheme(t)},
 		{"cava", "themes/hyperspace", CavaTheme(t)},
+		{"dircolors", "hyperspace", Dircolors(t)},
 	}
 }
 

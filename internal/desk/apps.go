@@ -400,6 +400,64 @@ func CavaTheme(t *Theme) string {
 	return b.String()
 }
 
+// ── dircolors ─────────────────────────────────────────────────────────────
+
+// dircolorsGroups are file name patterns colored by one theme role each
+// ("mix:a:b" is halfway between two roles).
+var dircolorsGroups = []struct{ sgr, role, names string }{
+	{"", "warn", ".tar .tgz .arc .arj .taz .lzh .lzma .tlz .txz .zip .z .Z .dz .gz .bz .bz2 .tbz .tbz2 .tz .xz .zst .deb .rpm .jar .7z .rz .apk .iso .squashfs .pkg.tar.zst"},
+	{"1;", "danger_text", ".pem .key .p12 .pfx .kdbx .asc .gpg .age .env"},
+	{"", "highlight", ".jpg .jpeg .png .gif .bmp .ppm .tga .xbm .xpm .tif .tiff .svg .webp .heic .avif .mkv .mp4 .m4v .mov .avi .wmv .webm"},
+	{"", "mix:accent_text:highlight", ".mp3 .flac .ogg .wav .m4a .opus .aac"},
+	{"", "fg", ".c .cpp .h .hpp .rs .go .py .rb .php .java .kt .sh .zsh .bash .fish .lua .ts .tsx .js .jsx .css .scss .less .html .md .json .jsonc .yaml .yml .toml .ini .conf .Dockerfile .Makefile .mk"},
+	{"", "fg_dim", ".bak .tmp .swp .swo .old .orig *~"},
+}
+
+// Dircolors is a dircolors database in 24-bit color: directories in the
+// accent, executables in ok, broken links in danger, then file groups.
+// msh evals it into LS_COLORS, which ls, eza and zsh completion read.
+func Dircolors(t *Theme) string {
+	color := func(role string) string {
+		if parts := strings.Split(role, ":"); len(parts) == 3 && parts[0] == "mix" {
+			return Mix(t.Get(parts[1]), t.Get(parts[2]), 0.5)
+		}
+		return t.Get(role)
+	}
+	fg := func(role string) string {
+		r, g, b, _ := RGBA(color(role))
+		return fmt.Sprintf("38;2;%d;%d;%d", r, g, b)
+	}
+	bg := func(role string) string {
+		r, g, b, _ := RGBA(t.Get(role))
+		return fmt.Sprintf("48;2;%d;%d;%d", r, g, b)
+	}
+	var b strings.Builder
+	b.WriteString(header("#", what(t)) + "\n")
+	for _, term := range []string{"xterm*", "screen*", "tmux*", "*kitty*", "foot*", "alacritty", "wezterm", "linux", "*color*"} {
+		fmt.Fprintf(&b, "TERM %s\n", term)
+	}
+	for _, p := range [][2]string{
+		{"NORMAL", "00"}, {"FILE", "00"}, {"RESET", "0"},
+		{"DIR", "1;" + fg("accent_text")}, {"LINK", "3;" + fg("accent_alt")}, {"EXEC", "1;" + fg("ok")},
+		{"FIFO", fg("warn")}, {"SOCK", fg("warn")}, {"DOOR", fg("warn")},
+		{"BLK", "1;" + fg("warn")}, {"CHR", "1;" + fg("warn")},
+		{"ORPHAN", "1;" + fg("danger_text")}, {"MISSING", "1;" + fg("danger_text")},
+		{"SETUID", fg("on_danger") + ";" + bg("danger")}, {"SETGID", fg("on_accent") + ";" + bg("warn")},
+		{"CAPABILITY", "1;" + fg("fg")},
+		{"STICKY", fg("accent_text") + ";" + bg("surface")}, {"OTHER_WRITABLE", fg("warn") + ";" + bg("surface")},
+		{"STICKY_OTHER_WRITABLE", fg("danger_text") + ";" + bg("surface")},
+	} {
+		fmt.Fprintf(&b, "%-22s %s\n", p[0], p[1])
+	}
+	for _, g := range dircolorsGroups {
+		b.WriteString("\n")
+		for _, n := range strings.Fields(g.names) {
+			fmt.Fprintf(&b, "%-14s %s%s\n", n, g.sgr, fg(g.role))
+		}
+	}
+	return b.String()
+}
+
 // ── settings the apps own ─────────────────────────────────────────────────
 
 // PatchOutputs point settings files that apps own (and rewrite) at the
