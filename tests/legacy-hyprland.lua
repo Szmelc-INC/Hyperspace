@@ -224,8 +224,8 @@ hl.bind(mainMod .. " + SHIFT + N", hl.dsp.exec_cmd("hyperspace menu notify"))
 hl.bind("CTRL + grave", hl.dsp.exec_cmd("dunstctl history-pop"))
 
 -- Multimedia keys for volume and LCD brightness
-hl.bind("XF86AudioRaiseVolume",  hl.dsp.exec_cmd("wpctl set-volume -l 1 @DEFAULT_AUDIO_SINK@ 5%+"), { locked = true, repeating = true })
-hl.bind("XF86AudioLowerVolume",  hl.dsp.exec_cmd("wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-"),      { locked = true, repeating = true })
+hl.bind("XF86AudioRaiseVolume",  hl.dsp.exec_cmd("wpctl set-volume -l 1 @DEFAULT_AUDIO_SINK@ 1%+"), { locked = true, repeating = true })
+hl.bind("XF86AudioLowerVolume",  hl.dsp.exec_cmd("wpctl set-volume @DEFAULT_AUDIO_SINK@ 1%-"),      { locked = true, repeating = true })
 hl.bind("XF86AudioMute",         hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"),     { locked = true, repeating = true })
 hl.bind("XF86AudioMicMute",      hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle"),   { locked = true, repeating = true })
 hl.bind("XF86MonBrightnessUp",   hl.dsp.exec_cmd("brightnessctl -e4 -n2 set 5%+"),                  { locked = true, repeating = true })
@@ -243,6 +243,10 @@ hl.bind(mainMod .. " + semicolon",          hl.dsp.exec_cmd("'/home/silverx/.jco
 hl.bind(mainMod .. " + apostrophe",         hl.dsp.exec_cmd("'/home/silverx/.jcode/hotkey/launch_jcode_1_cmd_quote.sh'"))
 hl.bind(mainMod .. " + SHIFT + apostrophe", hl.dsp.exec_cmd("'/home/silverx/.jcode/hotkey/launch_jcode_2_cmd_shift_quote.sh'"))
 -- <<< jcode launch hotkeys <<<
+hl.bind("CTRL + XF86AudioRaiseVolume", hl.dsp.exec_cmd("wpctl set-volume -l 1 @DEFAULT_AUDIO_SINK@ 5%+"), { locked = true, repeating = true })
+hl.bind("CTRL + XF86AudioLowerVolume", hl.dsp.exec_cmd("wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-"),      { locked = true, repeating = true })
+hl.bind("ALT + XF86AudioRaiseVolume",  hl.dsp.exec_cmd("wpctl set-volume -l 1 @DEFAULT_AUDIO_SINK@ 0.1%+"), { locked = true, repeating = true })
+hl.bind("ALT + XF86AudioLowerVolume",  hl.dsp.exec_cmd("wpctl set-volume @DEFAULT_AUDIO_SINK@ 0.1%-"),      { locked = true, repeating = true })
 
 
 --------------------------------

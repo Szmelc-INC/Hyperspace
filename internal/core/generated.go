@@ -27,6 +27,7 @@ var Generated = map[string][]string{
 	"qt5ct":      {"colors/hyperspace.conf"},
 	"qt6ct":      {"colors/hyperspace.conf"},
 	"btop":       {"themes/hyperspace.theme"},
+	"cava":       {"themes/hyperspace"},
 }
 
 // ignored are live paths of a config module that are neither shipped nor
