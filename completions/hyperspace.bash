@@ -284,6 +284,7 @@ qt5ct
 qt6ct
 btop
 cava
+dircolors
 clip
 wallpapers' ;;
     diff) words='hypr
@@ -303,6 +304,7 @@ qt5ct
 qt6ct
 btop
 cava
+dircolors
 clip
 wallpapers' ;;
     install) words='hypr
@@ -322,6 +324,7 @@ qt5ct
 qt6ct
 btop
 cava
+dircolors
 clip
 wallpapers' ;;
     sync) words='hypr
@@ -341,6 +344,7 @@ qt5ct
 qt6ct
 btop
 cava
+dircolors
 clip
 wallpapers' ;;
     edit) words='hypr
@@ -360,6 +364,7 @@ qt5ct
 qt6ct
 btop
 cava
+dircolors
 clip
 wallpapers' ;;
     reload) words='hypr
@@ -379,6 +384,7 @@ qt5ct
 qt6ct
 btop
 cava
+dircolors
 clip
 wallpapers' ;;
     backup) words='hypr
@@ -398,6 +404,7 @@ qt5ct
 qt6ct
 btop
 cava
+dircolors
 clip
 wallpapers' ;;
     restore) words=$(hyperspace __complete snapshots 2>/dev/null) ;;

@@ -22,7 +22,7 @@ tool, `hyperspace`, to manage all of it — a **TUI** for everyday use and a
 - **One theme for everything.** Pick a palette (8 built in, your own, or
   generated from a wallpaper with matugen) and waybar, rofi, dunst,
   wlogout, fuzzel, hyprlock, kitty (incl. the diff kitten), tmux, mpv,
-  GTK 3/4 apps (Thunar), Qt apps via qt5ct/qt6ct (FeatherPad), btop, cava and the
+  GTK 3/4 apps (Thunar), Qt apps via qt5ct/qt6ct (FeatherPad), btop, cava, ls/eza (dircolors) and the
   Hyprland borders change together.
 - **Wallpapers per monitor.** Images and folder slideshows through
   hyprpaper, videos and gifs through mpvpaper, a rofi picker with
@@ -62,7 +62,7 @@ hyperspace install         # deploy, then: hyperspace reload
 
 | Tab | What you manage |
 |-----|-----------------|
-| **1 Components** | hypr, waybar, dunst, rofi, wlogout, fuzzel, kitty, tmux, mpv, featherpad, thunar, gtk3, gtk4, qt5ct, qt6ct, btop, cava, clip, wallpapers: repo vs live, install, sync, diff, reload |
+| **1 Components** | hypr, waybar, dunst, rofi, wlogout, fuzzel, kitty, tmux, mpv, featherpad, thunar, gtk3, gtk4, qt5ct, qt6ct, btop, cava, dircolors, clip, wallpapers: repo vs live, install, sync, diff, reload |
 | **2 Packages** | programs the configs call, install (`pkexec pacman` / paru / yay), uninstall, extra packages |
 | **3 Binds** | key bindings: add, edit, on/off, reorder, run now, conflict detection |
 | **4 Settings** | `hl.config` options; `A` lists every option the installed Hyprland knows, with types |
@@ -145,6 +145,7 @@ rewrites your main configs:
 | qt5ct / qt6ct | `colors/hyperspace.conf`; an existing `qt5ct.conf`/`qt6ct.conf` gets `color_scheme_path` pointed at it (nothing else changes) |
 | btop | `themes/hyperspace.theme`; an existing `btop.conf` gets `color_theme = "hyperspace"` |
 | cava | `themes/hyperspace` (gradient from the accent to the highlight, terminal background); an existing `config` gets `theme = 'hyperspace'` in `[color]`; `SIGUSR2` reloads the colors |
+| ls / eza | `dircolors/hyperspace` (24-bit LS_COLORS: dirs = accent, executables = ok, archives = warn, keys = danger, media = highlight); Modern Shell evals it in new shells (`exec zsh`) |
 | hyprpaper | `hyprpaper.conf` |
 | Hyprland | `general.col.*` / shadow in `settings.lua`, verified like every edit |
 

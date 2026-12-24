@@ -149,13 +149,13 @@ _hyperspace() {
               apply) compadd -- 'theme' 'wall' 'bar' 'dunst' ;;
             esac
           fi ;;
-        status) compadd -- 'hypr' 'waybar' 'dunst' 'rofi' 'wlogout' 'fuzzel' 'kitty' 'tmux' 'mpv' 'featherpad' 'thunar' 'gtk3' 'gtk4' 'qt5ct' 'qt6ct' 'btop' 'cava' 'clip' 'wallpapers' ;;
-        diff) compadd -- 'hypr' 'waybar' 'dunst' 'rofi' 'wlogout' 'fuzzel' 'kitty' 'tmux' 'mpv' 'featherpad' 'thunar' 'gtk3' 'gtk4' 'qt5ct' 'qt6ct' 'btop' 'cava' 'clip' 'wallpapers' ;;
-        install) compadd -- 'hypr' 'waybar' 'dunst' 'rofi' 'wlogout' 'fuzzel' 'kitty' 'tmux' 'mpv' 'featherpad' 'thunar' 'gtk3' 'gtk4' 'qt5ct' 'qt6ct' 'btop' 'cava' 'clip' 'wallpapers' ;;
-        sync) compadd -- 'hypr' 'waybar' 'dunst' 'rofi' 'wlogout' 'fuzzel' 'kitty' 'tmux' 'mpv' 'featherpad' 'thunar' 'gtk3' 'gtk4' 'qt5ct' 'qt6ct' 'btop' 'cava' 'clip' 'wallpapers' ;;
-        edit) compadd -- 'hypr' 'waybar' 'dunst' 'rofi' 'wlogout' 'fuzzel' 'kitty' 'tmux' 'mpv' 'featherpad' 'thunar' 'gtk3' 'gtk4' 'qt5ct' 'qt6ct' 'btop' 'cava' 'clip' 'wallpapers' ;;
-        reload) compadd -- 'hypr' 'waybar' 'dunst' 'rofi' 'wlogout' 'fuzzel' 'kitty' 'tmux' 'mpv' 'featherpad' 'thunar' 'gtk3' 'gtk4' 'qt5ct' 'qt6ct' 'btop' 'cava' 'clip' 'wallpapers' ;;
-        backup) compadd -- 'hypr' 'waybar' 'dunst' 'rofi' 'wlogout' 'fuzzel' 'kitty' 'tmux' 'mpv' 'featherpad' 'thunar' 'gtk3' 'gtk4' 'qt5ct' 'qt6ct' 'btop' 'cava' 'clip' 'wallpapers' ;;
+        status) compadd -- 'hypr' 'waybar' 'dunst' 'rofi' 'wlogout' 'fuzzel' 'kitty' 'tmux' 'mpv' 'featherpad' 'thunar' 'gtk3' 'gtk4' 'qt5ct' 'qt6ct' 'btop' 'cava' 'dircolors' 'clip' 'wallpapers' ;;
+        diff) compadd -- 'hypr' 'waybar' 'dunst' 'rofi' 'wlogout' 'fuzzel' 'kitty' 'tmux' 'mpv' 'featherpad' 'thunar' 'gtk3' 'gtk4' 'qt5ct' 'qt6ct' 'btop' 'cava' 'dircolors' 'clip' 'wallpapers' ;;
+        install) compadd -- 'hypr' 'waybar' 'dunst' 'rofi' 'wlogout' 'fuzzel' 'kitty' 'tmux' 'mpv' 'featherpad' 'thunar' 'gtk3' 'gtk4' 'qt5ct' 'qt6ct' 'btop' 'cava' 'dircolors' 'clip' 'wallpapers' ;;
+        sync) compadd -- 'hypr' 'waybar' 'dunst' 'rofi' 'wlogout' 'fuzzel' 'kitty' 'tmux' 'mpv' 'featherpad' 'thunar' 'gtk3' 'gtk4' 'qt5ct' 'qt6ct' 'btop' 'cava' 'dircolors' 'clip' 'wallpapers' ;;
+        edit) compadd -- 'hypr' 'waybar' 'dunst' 'rofi' 'wlogout' 'fuzzel' 'kitty' 'tmux' 'mpv' 'featherpad' 'thunar' 'gtk3' 'gtk4' 'qt5ct' 'qt6ct' 'btop' 'cava' 'dircolors' 'clip' 'wallpapers' ;;
+        reload) compadd -- 'hypr' 'waybar' 'dunst' 'rofi' 'wlogout' 'fuzzel' 'kitty' 'tmux' 'mpv' 'featherpad' 'thunar' 'gtk3' 'gtk4' 'qt5ct' 'qt6ct' 'btop' 'cava' 'dircolors' 'clip' 'wallpapers' ;;
+        backup) compadd -- 'hypr' 'waybar' 'dunst' 'rofi' 'wlogout' 'fuzzel' 'kitty' 'tmux' 'mpv' 'featherpad' 'thunar' 'gtk3' 'gtk4' 'qt5ct' 'qt6ct' 'btop' 'cava' 'dircolors' 'clip' 'wallpapers' ;;
         restore) local -a vals; vals=(${(f)"$(hyperspace __complete snapshots 2>/dev/null)"}); compadd -a vals ;;
         completion) compadd -- 'bash' 'zsh' 'fish' ;;
         help) compadd -- 'theme' 'wall' 'notify' 'bar' 'fav' 'preset' 'menu' 'desk' 'list' 'status' 'diff' 'install' 'sync' 'edit' 'reload' 'backup' 'backups' 'restore' 'wizard' 'completion' 'version' 'help' 'bind' 'set' 'get' 'unset' 'options' 'hypr' 'tui' 'profile' 'prune' 'session' 'pkg' ;;

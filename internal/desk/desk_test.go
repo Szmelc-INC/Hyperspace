@@ -3,6 +3,7 @@ package desk
 import (
 	"fmt"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"strings"
 	"testing"
@@ -375,5 +376,24 @@ func TestCavaConfigPatch(t *testing.T) {
 	}
 	if again := SetINI(out, "color", "theme", "'hyperspace'"); again != out {
 		t.Errorf("patch is not idempotent:\n%s", again)
+	}
+}
+
+// Every theme's dircolors database is accepted by dircolors and gives
+// directories a 24-bit color.
+func TestDircolorsEveryTheme(t *testing.T) {
+	bin, err := exec.LookPath("dircolors")
+	if err != nil {
+		t.Skip("dircolors not installed")
+	}
+	for _, th := range Themes(sandboxEnv(t)) {
+		f := filepath.Join(t.TempDir(), "db")
+		if err := os.WriteFile(f, []byte(Dircolors(th)), 0o644); err != nil {
+			t.Fatal(err)
+		}
+		out, err := exec.Command(bin, "-b", f).CombinedOutput()
+		if err != nil || !strings.Contains(string(out), "di=1;38;2;") {
+			t.Errorf("%s: dircolors rejected it or no 24-bit dir color: %v\n%s", th.Name, err, out)
+		}
 	}
 }
