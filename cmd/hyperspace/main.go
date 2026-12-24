@@ -5,9 +5,9 @@ package main
 import (
 	"os"
 
-	"github.com/sernik77/hyperspace/internal/cli"
-	"github.com/sernik77/hyperspace/internal/core"
-	"github.com/sernik77/hyperspace/internal/tui"
+	"github.com/Szmelc-INC/Hyperspace/internal/cli"
+	"github.com/Szmelc-INC/Hyperspace/internal/core"
+	"github.com/Szmelc-INC/Hyperspace/internal/tui"
 )
 
 var version = ""

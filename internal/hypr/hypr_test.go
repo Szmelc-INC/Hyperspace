@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	L "github.com/sernik77/hyperspace/internal/luadata"
+	L "github.com/Szmelc-INC/Hyperspace/internal/luadata"
 )
 
 func repoConfig(t *testing.T) *Config {

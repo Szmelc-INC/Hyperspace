@@ -17,9 +17,9 @@ import (
 	"github.com/charmbracelet/glamour"
 	"github.com/charmbracelet/lipgloss"
 
-	"github.com/sernik77/hyperspace/internal/cli"
-	"github.com/sernik77/hyperspace/internal/core"
-	"github.com/sernik77/hyperspace/internal/hypr"
+	"github.com/Szmelc-INC/Hyperspace/internal/cli"
+	"github.com/Szmelc-INC/Hyperspace/internal/core"
+	"github.com/Szmelc-INC/Hyperspace/internal/hypr"
 )
 
 type model struct {

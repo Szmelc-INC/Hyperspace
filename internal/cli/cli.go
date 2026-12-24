@@ -12,8 +12,8 @@ import (
 
 	"golang.org/x/term"
 
-	"github.com/sernik77/hyperspace/internal/core"
-	"github.com/sernik77/hyperspace/internal/ui"
+	"github.com/Szmelc-INC/Hyperspace/internal/core"
+	"github.com/Szmelc-INC/Hyperspace/internal/ui"
 )
 
 // Command is one subcommand.

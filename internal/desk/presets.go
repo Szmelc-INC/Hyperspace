@@ -8,7 +8,7 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/sernik77/hyperspace/internal/core"
+	"github.com/Szmelc-INC/Hyperspace/internal/core"
 )
 
 // Categories are the parts of the state a preset can carry.

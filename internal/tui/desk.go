@@ -7,8 +7,8 @@ import (
 
 	tea "github.com/charmbracelet/bubbletea"
 
-	"github.com/sernik77/hyperspace/internal/cli"
-	"github.com/sernik77/hyperspace/internal/desk"
+	"github.com/Szmelc-INC/Hyperspace/internal/cli"
+	"github.com/Szmelc-INC/Hyperspace/internal/desk"
 )
 
 // deskCmd runs the desktop palette commands through the same path as the

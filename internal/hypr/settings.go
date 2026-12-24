@@ -9,7 +9,7 @@ import (
 	"strconv"
 	"strings"
 
-	L "github.com/sernik77/hyperspace/internal/luadata"
+	L "github.com/Szmelc-INC/Hyperspace/internal/luadata"
 )
 
 // Setting is one leaf of settings.lua, e.g. general.gaps_in = 2.

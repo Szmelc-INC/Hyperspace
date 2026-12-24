@@ -6,7 +6,7 @@ import (
 	"path/filepath"
 	"strings"
 
-	"github.com/sernik77/hyperspace/internal/core"
+	"github.com/Szmelc-INC/Hyperspace/internal/core"
 )
 
 // Desk is the desktop state: ~/.config/hyperspace/desktop.conf.

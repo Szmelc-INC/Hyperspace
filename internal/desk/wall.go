@@ -15,7 +15,7 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/sernik77/hyperspace/internal/core"
+	"github.com/Szmelc-INC/Hyperspace/internal/core"
 )
 
 // Media kinds.

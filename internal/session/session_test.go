@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/sernik77/hyperspace/internal/hypr"
+	"github.com/Szmelc-INC/Hyperspace/internal/hypr"
 )
 
 func TestShellQuote(t *testing.T) {

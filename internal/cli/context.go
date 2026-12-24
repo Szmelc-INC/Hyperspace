@@ -3,8 +3,8 @@ package cli
 import (
 	"path/filepath"
 
-	"github.com/sernik77/hyperspace/internal/core"
-	L "github.com/sernik77/hyperspace/internal/luadata"
+	"github.com/Szmelc-INC/Hyperspace/internal/core"
+	L "github.com/Szmelc-INC/Hyperspace/internal/luadata"
 )
 
 // HyprContext resolves where hypr data is edited: "" or "live", "repo",

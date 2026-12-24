@@ -11,9 +11,9 @@ import (
 	"strings"
 	"time"
 
-	"github.com/sernik77/hyperspace/internal/core"
-	"github.com/sernik77/hyperspace/internal/hypr"
-	L "github.com/sernik77/hyperspace/internal/luadata"
+	"github.com/Szmelc-INC/Hyperspace/internal/core"
+	"github.com/Szmelc-INC/Hyperspace/internal/hypr"
+	L "github.com/Szmelc-INC/Hyperspace/internal/luadata"
 )
 
 // Window is one saved app window.

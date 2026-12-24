@@ -10,7 +10,7 @@ import (
 	"sort"
 	"strings"
 
-	L "github.com/sernik77/hyperspace/internal/luadata"
+	L "github.com/Szmelc-INC/Hyperspace/internal/luadata"
 )
 
 //go:embed assets/loader.lua

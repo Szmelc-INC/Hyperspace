@@ -2,10 +2,10 @@ package cli
 
 import (
 	"fmt"
-	"github.com/sernik77/hyperspace/internal/desk"
+	"github.com/Szmelc-INC/Hyperspace/internal/desk"
 	"strings"
 
-	"github.com/sernik77/hyperspace/internal/core"
+	"github.com/Szmelc-INC/Hyperspace/internal/core"
 )
 
 // static completion kinds; anything else is asked from `hyperspace __complete <kind>`.

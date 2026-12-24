@@ -5,11 +5,11 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/sernik77/hyperspace/internal/cli"
-	"github.com/sernik77/hyperspace/internal/core"
-	"github.com/sernik77/hyperspace/internal/hypr"
-	L "github.com/sernik77/hyperspace/internal/luadata"
-	"github.com/sernik77/hyperspace/internal/session"
+	"github.com/Szmelc-INC/Hyperspace/internal/cli"
+	"github.com/Szmelc-INC/Hyperspace/internal/core"
+	"github.com/Szmelc-INC/Hyperspace/internal/hypr"
+	L "github.com/Szmelc-INC/Hyperspace/internal/luadata"
+	"github.com/Szmelc-INC/Hyperspace/internal/session"
 )
 
 const (
