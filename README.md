@@ -105,7 +105,7 @@ hyperspace pkg missing && hyperspace pkg install
 | Interface | `tui [tab]` |
 | Components | `list` · `status [mods]` · `diff [mods]` · `install [mods]` · `sync [mods]` · `edit [mod]` · `reload [mods]` |
 | Hyprland | `bind list\|show\|add\|set\|rm\|toggle\|run\|move\|conflicts\|dispatchers` · `set` · `get` · `unset` · `options` · `hypr list\|show\|add\|set\|rm\|toggle\|move\|verify\|fmt\|files\|upgrade\|cat` |
-| Profiles & state | `profile list\|save\|update\|apply\|switch\|diff\|status\|show\|current\|note\|rename\|copy\|rm\|export\|import` · `backup` · `backups` · `restore <id>` · `prune [keep]` · `session list\|save\|show\|restore\|rm` |
+| Profiles & state | `history list\|log\|show\|diff\|restore\|snap\|watch\|service\|track\|untrack\|roots\|du\|check\|prune\|forget\|export\|import` · `profile list\|save\|update\|apply\|switch\|diff\|status\|show\|current\|note\|rename\|copy\|rm\|export\|import` · `backup` · `backups` · `restore <id>` · `prune [keep]` · `session list\|save\|show\|restore\|rm` |
 | Desktop | `theme show\|list\|use\|apply\|set\|new\|edit\|from-image\|rm\|roles` · `wall show\|set\|pick\|random\|clear\|list\|restore\|stop` · `notify status\|pause\|resume\|toggle\|history\|pick\|pop\|close\|clear\|test\|set\|get\|unset\|rules\|rule\|waybar` · `bar show\|use\|edit\|reload` · `fav list\|add\|rm\|run` · `preset list\|show\|apply\|save\|rm` · `menu [name]` · `desk show\|get\|set\|unset\|apply\|path\|edit` |
 | System | `wizard` · `pkg list\|missing\|install\|remove\|add\|forget\|info` |
 | Meta | `completion bash\|zsh\|fish` · `version` · `help [command]` |
@@ -120,6 +120,30 @@ Options: `-n/--dry-run`, `-j/--json`, `-q/--quiet`, `-y/--yes`, `--link`,
 session), `-c/--config`, `--no-color`, `--color WHEN`. `hyperspace help
 <command>` shows details. Completions for bash, zsh and fish are installed
 by the packages.
+
+## Config history
+
+Every change of a tracked config becomes a version, whoever made it: hyperspace, msh, or you saving in an
+editor. Tracked by default: the live files of every module, `~/.config/hyperspace`, `~/.config/msh` and
+`~/.zshrc`; add anything else with `hyperspace history track PATH`.
+
+```sh
+hyperspace history service enable     # watcher as a systemd user service (or: history watch)
+hyperspace history                    # files with history, newest change first
+hyperspace history log ~/.config/kitty/kitty.conf
+hyperspace history diff ~/.config/kitty/kitty.conf 2      # version 2 vs the live file
+hyperspace history restore ~/.config/kitty/kitty.conf 2   # the current state stays as a version
+hyperspace history export configs.tar.gz && hyperspace history import configs.tar.gz
+hyperspace history du                 # what takes space; history prune -y frees it
+```
+
+Versions are numbered from the newest (1) or picked by sha prefix. **Nothing is deleted on its own:** the
+newest `history_keep` (10) versions of each file are always kept, older ones become prune candidates only
+after `history_days` (30), and go only with `history prune -y` (or `history forget FILE -y`). When the store
+passes `history_alert_mb` (256) a desktop notification says what takes the space (at most once a day; the
+watcher checks on every rescan, `history check` on demand). Binary files, files over 2 MiB, `.git`, caches,
+logs, swap and backup files (`*~`, `*.swp`, `*.bak`) are skipped. Objects are content-addressed and
+gzip'd, so unchanged files cost nothing. A restore of a module's file reloads that module.
 
 ## The desktop layer
 
@@ -247,6 +271,7 @@ makes exactly the same Hyprland calls as the original monolithic file.
 | Sessions | `~/.local/share/hyperspace/sessions/<name>.json` |
 | Extra packages | `~/.local/share/hyperspace/packages` |
 | Snapshots | `~/.local/state/hyperspace/backups/<id>/` (files under their absolute paths) |
+| Config history | `~/.local/share/hyperspace/history/` (`index.jsonl`, `objects/`, `tracked`) |
 | Desktop state | `~/.config/hyperspace/desktop.conf` |
 | Your themes / presets | `~/.config/hyperspace/themes/<name>.conf`, `~/.config/hyperspace/presets/<name>.conf` |
 | Built-in themes / presets | `assets/themes/`, `assets/presets/` (`/usr/share/hyperspace/assets/…` when installed) |

@@ -98,6 +98,7 @@ wizard
 completion
 version
 help
+history
 bind
 set
 get
@@ -433,6 +434,7 @@ wizard
 completion
 version
 help
+history
 bind
 set
 get
@@ -444,6 +446,37 @@ profile
 prune
 session
 pkg' ;;
+    history)
+      if [ -z "$sub" ]; then words='list
+log
+show
+diff
+restore
+snap
+watch
+service
+track
+untrack
+roots
+du
+check
+prune
+forget
+export
+import'
+      else case $sub in
+        log) mapfile -t COMPREPLY < <(compgen -f -- "$cur"); return ;;
+        show) mapfile -t COMPREPLY < <(compgen -f -- "$cur"); return ;;
+        diff) mapfile -t COMPREPLY < <(compgen -f -- "$cur"); return ;;
+        restore) mapfile -t COMPREPLY < <(compgen -f -- "$cur"); return ;;
+        snap) mapfile -t COMPREPLY < <(compgen -f -- "$cur"); return ;;
+        service) return ;;
+        track) mapfile -t COMPREPLY < <(compgen -f -- "$cur"); return ;;
+        untrack) mapfile -t COMPREPLY < <(compgen -f -- "$cur"); return ;;
+        forget) mapfile -t COMPREPLY < <(compgen -f -- "$cur"); return ;;
+        export) mapfile -t COMPREPLY < <(compgen -f -- "$cur"); return ;;
+        import) mapfile -t COMPREPLY < <(compgen -f -- "$cur"); return ;;
+      esac; fi ;;
     bind)
       if [ -z "$sub" ]; then words='list
 show

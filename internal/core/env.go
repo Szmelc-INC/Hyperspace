@@ -8,6 +8,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"strconv"
 	"strings"
 
 	"github.com/Szmelc-INC/Hyperspace/internal/ui"
@@ -27,6 +28,9 @@ type Options struct {
 	AutoReload                     bool // hyprctl reload after hypr data changes
 	Editor                         string
 	TUITab                         string
+	// history: newest versions per file always kept, days before older ones
+	// may be pruned, store size (MiB) that triggers the alert
+	HistoryKeep, HistoryDays, HistoryAlertMB int
 }
 
 // Env is the resolved environment every command works in.
@@ -44,7 +48,8 @@ type Env struct {
 
 // DefaultOptions are used before the config file and flags are applied.
 func DefaultOptions() Options {
-	return Options{Mode: "copy", Backup: true, Color: "auto", Verify: true, AutoReload: true}
+	return Options{Mode: "copy", Backup: true, Color: "auto", Verify: true, AutoReload: true,
+		HistoryKeep: 10, HistoryDays: 30, HistoryAlertMB: 256}
 }
 
 // ConfigPath is the config file location for the given options.
@@ -113,6 +118,20 @@ func LoadConfig(o *Options) error {
 			o.Editor = v
 		case "tui_tab":
 			o.TUITab = v
+		case "history_keep", "history_days", "history_alert_mb":
+			n, err := strconv.Atoi(v)
+			if err != nil || n < 1 {
+				ui.Warn("%s must be a whole number >= 1 in %s (got %q)", k, f, v)
+				continue
+			}
+			switch k {
+			case "history_keep":
+				o.HistoryKeep = n
+			case "history_days":
+				o.HistoryDays = n
+			default:
+				o.HistoryAlertMB = n
+			}
 		default:
 			if p, ok := ui.ColorKeys[strings.TrimPrefix(k, "color.")]; ok && strings.HasPrefix(k, "color.") {
 				if ui.ValidHex(v) {
