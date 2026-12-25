@@ -392,6 +392,7 @@ var paletteCmds = []paletteCmd{
 	{"settings", "go to Settings"}, {"displays", "go to Displays (monitors, devices, gestures)"},
 	{"startup", "go to Startup (vars, env, autostart)"}, {"rules", "go to Rules"}, {"look", "go to Look (curves, animations)"},
 	{"profiles", "go to Profiles & snapshots"}, {"sessions", "go to Sessions"},
+	{"history", "go to History (config versions)"},
 	{"add", "add a new item here"}, {"edit", "edit the selection"}, {"delete", "delete the selection"},
 	{"toggle", "switch the selection on/off"}, {"filter", "filter <text>"}, {"clear", "clear the filter"},
 	{"live", "edit the live Hyprland config"}, {"repo", "edit the repo tree's Hyprland config"},

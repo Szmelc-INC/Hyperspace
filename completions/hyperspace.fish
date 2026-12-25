@@ -200,7 +200,7 @@ complete -c hyperspace -n '__fish_seen_subcommand_from random; and not __fish_se
 complete -c hyperspace -n '__fish_seen_subcommand_from random; and __fish_seen_subcommand_from roll' -a '(hyperspace __complete none 2>/dev/null)'
 complete -c hyperspace -n '__fish_seen_subcommand_from random; and __fish_seen_subcommand_from again' -a '(hyperspace __complete none 2>/dev/null)'
 complete -c hyperspace -n '__fish_seen_subcommand_from random; and __fish_seen_subcommand_from keep' -a '(hyperspace __complete none 2>/dev/null)'
-complete -c hyperspace -n '__fish_seen_subcommand_from tui' -a 'components packages binds settings displays startup rules look profiles sessions'
+complete -c hyperspace -n '__fish_seen_subcommand_from tui' -a 'components packages binds settings displays startup rules look profiles sessions history'
 complete -c hyperspace -n '__fish_seen_subcommand_from profile; and not __fish_seen_subcommand_from list save update apply switch diff status show current note rename copy rm export import' -a list -d 'Profiles (--json)'
 complete -c hyperspace -n '__fish_seen_subcommand_from profile; and not __fish_seen_subcommand_from list save update apply switch diff status show current note rename copy rm export import' -a save -d 'Capture live configs (-m note, --from repo|profile:<name>)'
 complete -c hyperspace -n '__fish_seen_subcommand_from profile; and not __fish_seen_subcommand_from list save update apply switch diff status show current note rename copy rm export import' -a update -d 'Re-capture live configs into an existing profile'

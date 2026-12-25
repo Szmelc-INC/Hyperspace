@@ -32,6 +32,11 @@ const keysHelp = `# Keys
 - ` + "`i`" + ` install · ` + "`s`" + ` sync live edits into the repo · ` + "`v`" + ` diff · ` + "`r`" + ` reload · ` + "`e`" + ` edit · ` + "`b`" + ` snapshot
 - Packages: ` + "`i`" + ` install (pkexec) · ` + "`X`" + ` uninstall · ` + "`a`" + ` track an extra package · ` + "`d`" + ` forget it
 
+## History (after Sessions: ` + "`tab`" + `, ` + "`:history`" + ` or ` + "`hyperspace tui history`" + `)
+- ` + "`enter`" + ` list a file's versions · ` + "`esc`/`backspace`" + ` back to the files
+- ` + "`r`" + ` restore the selected version · ` + "`v`" + ` view it · ` + "`enter`" + ` scroll its diff against the live file
+- ` + "`s`" + ` snap the tracked files now · ` + "`a`" + ` track a path · ` + "`/`" + ` filter
+
 ## Profiles · Sessions
 - ` + "`a`" + ` save · ` + "`r`" + ` apply / restore · ` + "`s`" + ` switch · ` + "`u`" + ` update from live · ` + "`e`" + ` edit its Hyprland settings
 - ` + "`v`" + ` diff → live · ` + "`c`" + ` copy · ` + "`R`" + ` rename · ` + "`x`" + ` export · ` + "`d`" + ` delete
@@ -115,6 +120,22 @@ A session records the open windows: each app's command, working dir,
 workspace and floating geometry. **r** launches the apps that are not open,
 on their saved workspaces, without stealing focus. Open windows are left
 where they are.`,
+	`# History
+
+Every tracked config file keeps its versions: module configs, the desk,
+` + "`msh`" + ` and ` + "`~/.zshrc`" + ` by default, plus anything added with **a** (track).
+Files are listed newest change first; **enter** lists the versions of one
+(` + "`#1`" + ` is the newest) and the details pane shows the diff of the selected
+version against the live file.
+
+- **r** restores the selected version — the current state is stored first,
+  so a restore can be undone; the owning component is reloaded
+- **v** shows the version's content, **s** snaps every tracked file now
+- **esc** goes back to the file list, **/** filters by path, source or note
+
+The title shows the watcher service. When it is not active, versions are
+only stored by **s** and CLI commands: start it with
+` + "`hyperspace history service enable`" + `.`,
 }
 
 func tabHelp(t int) string { return tabHelps[t] }
@@ -124,6 +145,8 @@ func codeLua(s string) string { return "```lua\n" + strings.TrimRight(s, "\n") +
 func (m *model) detailMD(r *row) string {
 	var b strings.Builder
 	switch {
+	case r.hpath != "":
+		return m.historyFileMD(r)
 	case r.mod != nil:
 		mod := r.mod
 		fmt.Fprintf(&b, "# %s\n\n%s\n\n", mod.Name, mod.Desc)

@@ -112,7 +112,11 @@ func read(t *testing.T, m *model, file string) string {
 func TestRenderTabs(t *testing.T) {
 	m := sandbox(t)
 	for tab := range tabCount {
-		keys(m, string("1234567890"[tab]))
+		if tab < 10 {
+			keys(m, string("1234567890"[tab]))
+		} else {
+			run(m.switchTab(tab)) // History has no digit key
+		}
 		v := m.View()
 		if !strings.Contains(v, tabTitles[tab]) || !strings.Contains(v, "LIVE") {
 			t.Fatalf("tab %s did not render:\n%s", tabTitles[tab], v)

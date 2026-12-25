@@ -311,3 +311,59 @@ func TestWatch(t *testing.T) {
 		t.Fatal(err)
 	}
 }
+
+func TestWatchPicksUpTrackedRoots(t *testing.T) {
+	s, dir, _ := newStore(t)
+	s.Now = time.Now
+	old := filepath.Join(dir, "old.conf")
+	write(t, old, "o1")
+	got := make(chan Version, 32)
+	ready := make(chan bool, 1)
+	ctx, cancel := context.WithCancel(context.Background())
+	done := make(chan error, 1)
+	go func() {
+		done <- s.Watch(ctx, WatchOpts{
+			Debounce:  100 * time.Millisecond,
+			Rescan:    time.Hour, // only the tracked-list watch can find the new root in time
+			Roots:     func() []string { return s.Tracked([]string{old}) },
+			OnVersion: func(v Version) { got <- v },
+			OnError:   func(err error) { t.Log(err) },
+			Ready:     func(int) { ready <- true },
+		})
+	}()
+	<-ready
+	wait := func(what string, ok func(Version) bool) {
+		t.Helper()
+		deadline := time.After(5 * time.Second)
+		for {
+			select {
+			case v := <-got:
+				if ok(v) {
+					return
+				}
+			case <-deadline:
+				t.Fatalf("no version for %s", what)
+			}
+		}
+	}
+	wait("baseline", func(v Version) bool { return v.Path == old })
+
+	root := filepath.Join(dir, "later")
+	f := filepath.Join(root, "app", "app.conf")
+	write(t, f, "a1")
+	if err := s.Track([]string{root}, false); err != nil { // Track itself does not snap
+		t.Fatal(err)
+	}
+	wait("newly tracked root", func(v Version) bool { return v.Path == f && v.Source == "snap" && v.Note == "track" })
+
+	write(t, f, "a2 edited") // and its files are watched from now on
+	wait("edit under the new root", func(v Version) bool { return v.Path == f && v.Source == "watch" && v.Size == 9 })
+
+	if vs, _ := s.Versions(filepath.Join(s.Dir, "index.jsonl")); len(vs) != 0 {
+		t.Fatalf("the store versioned itself: %v", vs)
+	}
+	cancel()
+	if err := <-done; err != nil {
+		t.Fatal(err)
+	}
+}
