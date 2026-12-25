@@ -28,6 +28,14 @@ autoreload = true
 # auto | always | never
 color = auto
 
+# Edit history of every tracked config (`hyperspace history`): the newest N
+# versions of a file are always kept, older ones become prune candidates only
+# after history_days (and are deleted only by `history prune -y`); a desktop
+# notification fires when the store grows past history_alert_mb.
+# history_keep = 10
+# history_days = 30
+# history_alert_mb = 256
+
 # Palette (#rrggbb). Accent is a fill with white text; *_text are lifted
 # variants for text on dark backgrounds. Surfaces stay neutral grey.
 # color.accent      = #105c5c

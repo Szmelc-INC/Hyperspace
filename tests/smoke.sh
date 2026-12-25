@@ -191,4 +191,25 @@ ok "menus refuse to run in a sandbox"
 for c in theme wall notify bar fav preset menu desk; do "$HS" help "$c" | grep -q "$c" || fail "help $c"; done
 ok "help for desktop commands"
 
+# history: versions of every tracked config, restore, export/import
+K="$SBX/.config/kitty/kitty.conf"
+hs history snap >/dev/null && hs --json history list | python3 -c 'import json,sys; d=json.load(sys.stdin); assert any(x["path"].endswith("kitty/kitty.conf") for x in d)' \
+  && ok "history snap stores the tracked files" || fail "history snap"
+cp "$K" "$SBX/kitty.orig"
+echo "font_size 13" >> "$K"
+hs history snap -m "bigger font" >/dev/null
+[ "$(hs --json history log '~/.config/kitty/kitty.conf' | python3 -c 'import json,sys; print(len(json.load(sys.stdin)))')" = 2 ] && ok "an edit is a new version" || fail "an edit is a new version"
+hs history snap >/dev/null
+[ "$(hs --json history log "$K" | python3 -c 'import json,sys; print(len(json.load(sys.stdin)))')" = 2 ] && ok "unchanged files add no version" || fail "unchanged files add no version"
+hs history diff "$K" 2 | grep -q '^+font_size 13' && ok "history diff" || fail "history diff"
+hs -y --no-reload history restore "$K" 2 >/dev/null && cmp -s "$K" "$SBX/kitty.orig" && ok "history restore" || fail "history restore"
+hs history show "$K" 2 | grep -q 'font_size 13' && ok "the state before a restore is kept" || fail "pre-restore version"
+hs history export "$SBX/h.tar.gz" "$K" >/dev/null && tar -tzf "$SBX/h.tar.gz" | grep -q '^index.jsonl$' && ok "history export" || fail "history export"
+n=$(hs --json history log "$K" | python3 -c 'import json,sys; print(len(json.load(sys.stdin)))')
+hs -y history forget "$K" >/dev/null && hs history import "$SBX/h.tar.gz" | grep -q "$n new" && ok "history forget + import" || fail "history import"
+hs history prune | grep -q 'nothing to prune' && ok "young versions are never pruned" || fail "history prune"
+echo "x" > "$SBX/extra.conf" && hs history track "$SBX/extra.conf" >/dev/null && hs history roots | grep -q 'extra.conf' && ok "history track" || fail "history track"
+if hs history service enable 2>/dev/null; then fail "history service ran in a sandbox"; fi
+ok "history service refuses a sandbox"
+
 echo "1..$pass"
