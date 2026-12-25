@@ -19,7 +19,7 @@
           inherit version;
           src = ./.;
           # Recompute after changing go.mod/go.sum: `make vendor-hash` (no nix needed).
-          vendorHash = "sha256-zVORv7B9bF6KNGwOXZYsSZ7DFktP5TBa7nra936IIIU=";
+          vendorHash = "sha256-tPJxEXOjwZgZEUpYqs/ewNVeDtrx21l+aJEkyzGKMqw=";
           subPackages = [ "cmd/hyperspace" ];
           env.CGO_ENABLED = 0;
           ldflags = [ "-s" "-w" "-X main.version=${version}" ];
