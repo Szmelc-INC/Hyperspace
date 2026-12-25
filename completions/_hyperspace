@@ -32,6 +32,7 @@ _hyperspace() {
     'unset:Remove an option (back to Hyprlands default)'
     'options:List every hl.config option with its type and value'
     'hypr:Monitors, env, vars, autostart, rules, curves, animations, devices …'
+    'random:Randomize the look to experiment — safely, with undo'
     'tui:Open the interactive manager (default in a terminal)'
     'profile:Save, switch and edit whole-environment profiles'
     'prune:Delete old snapshots, keep the newest (default 20)'
@@ -159,7 +160,7 @@ _hyperspace() {
         backup) compadd -- 'hypr' 'waybar' 'dunst' 'rofi' 'wlogout' 'fuzzel' 'kitty' 'tmux' 'mpv' 'featherpad' 'thunar' 'gtk3' 'gtk4' 'qt5ct' 'qt6ct' 'btop' 'cava' 'dircolors' 'clip' 'wallpapers' ;;
         restore) local -a vals; vals=(${(f)"$(hyperspace __complete snapshots 2>/dev/null)"}); compadd -a vals ;;
         completion) compadd -- 'bash' 'zsh' 'fish' ;;
-        help) compadd -- 'theme' 'wall' 'notify' 'bar' 'fav' 'preset' 'menu' 'desk' 'list' 'status' 'diff' 'install' 'sync' 'edit' 'reload' 'backup' 'backups' 'restore' 'wizard' 'completion' 'version' 'help' 'history' 'bind' 'set' 'get' 'unset' 'options' 'hypr' 'tui' 'profile' 'prune' 'session' 'pkg' ;;
+        help) compadd -- 'theme' 'wall' 'notify' 'bar' 'fav' 'preset' 'menu' 'desk' 'list' 'status' 'diff' 'install' 'sync' 'edit' 'reload' 'backup' 'backups' 'restore' 'wizard' 'completion' 'version' 'help' 'history' 'bind' 'set' 'get' 'unset' 'options' 'hypr' 'random' 'tui' 'profile' 'prune' 'session' 'pkg' ;;
         history)
           if (( CURRENT == 2 )); then
             local -a subs; subs=('list:Tracked files with history (--json)' 'log:Versions of a file, newest first (--json)' 'show:Print a stored version' 'diff:Diff a version against the live file (or two versions)' 'restore:Put a version back (the current state is kept as a version)' 'snap:Store changed tracked files now (-m note)' 'watch:Version every change until stopped (foreground)' 'service:Run the watcher as a systemd user service' 'track:Add files or directories to the tracked roots' 'untrack:Stop tracking (also default roots)' 'roots:Tracked roots (--json)' 'du:Size of the history per file (--json)' 'check:Size alert  notify when over history_alert_mb' 'prune:List deletable old versions; -y deletes them' 'forget:Delete every version of a file (-y)' 'export:Write the history (of paths) to an archive' 'import:Merge an exported history' )
@@ -211,6 +212,17 @@ _hyperspace() {
               toggle) compadd -- 'binds' 'monitors' 'vars' 'env' 'autostart' 'curves' 'animations' 'devices' 'gestures' 'window-rules' 'workspace-rules' 'layer-rules' ;;
               move) compadd -- 'binds' 'monitors' 'vars' 'env' 'autostart' 'curves' 'animations' 'devices' 'gestures' 'window-rules' 'workspace-rules' 'layer-rules' ;;
               cat) local -a vals; vals=(${(f)"$(hyperspace __complete none 2>/dev/null)"}); compadd -a vals ;;
+            esac
+          fi ;;
+        random)
+          if (( CURRENT == 2 )); then
+            local -a subs; subs=('roll:Apply a random look (default action)' 'undo:Put back what the last roll replaced' 'again:Undo the last roll, then roll again' 'show:What the last roll changed (--json)' 'keep:Save the current look as a profile (-m note)' 'list:The options a roll may touch and their ranges' )
+            _describe action subs
+          else
+            case $words[2] in
+              roll) local -a vals; vals=(${(f)"$(hyperspace __complete none 2>/dev/null)"}); compadd -a vals ;;
+              again) local -a vals; vals=(${(f)"$(hyperspace __complete none 2>/dev/null)"}); compadd -a vals ;;
+              keep) local -a vals; vals=(${(f)"$(hyperspace __complete none 2>/dev/null)"}); compadd -a vals ;;
             esac
           fi ;;
         tui) compadd -- 'components' 'packages' 'binds' 'settings' 'displays' 'startup' 'rules' 'look' 'profiles' 'sessions' 'history' ;;

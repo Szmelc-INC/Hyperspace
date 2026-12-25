@@ -107,7 +107,7 @@ hyperspace pkg missing && hyperspace pkg install
 | Components | `list` · `status [mods]` · `diff [mods]` · `install [mods]` · `sync [mods]` · `edit [mod]` · `reload [mods]` |
 | Hyprland | `bind list\|show\|add\|set\|rm\|toggle\|run\|move\|conflicts\|dispatchers` · `set` · `get` · `unset` · `options` · `hypr list\|show\|add\|set\|rm\|toggle\|move\|verify\|fmt\|files\|upgrade\|cat` |
 | Profiles & state | `history list\|log\|show\|diff\|restore\|snap\|watch\|service\|track\|untrack\|roots\|du\|check\|prune\|forget\|export\|import` · `profile list\|save\|update\|apply\|switch\|diff\|status\|show\|current\|note\|rename\|copy\|rm\|export\|import` · `backup` · `backups` · `restore <id>` · `prune [keep]` · `session list\|save\|show\|restore\|rm` |
-| Desktop | `theme show\|list\|use\|apply\|set\|new\|edit\|from-image\|rm\|roles` · `wall show\|set\|pick\|random\|clear\|list\|restore\|stop` · `notify status\|pause\|resume\|toggle\|history\|pick\|pop\|close\|clear\|test\|set\|get\|unset\|rules\|rule\|waybar` · `bar show\|use\|edit\|reload` · `fav list\|add\|rm\|run` · `preset list\|show\|apply\|save\|rm` · `menu [name]` · `desk show\|get\|set\|unset\|apply\|path\|edit` |
+| Desktop | `random roll\|undo\|again\|show\|keep\|list` · `theme show\|list\|use\|apply\|set\|new\|edit\|from-image\|rm\|roles` · `wall show\|set\|pick\|random\|clear\|list\|restore\|stop` · `notify status\|pause\|resume\|toggle\|history\|pick\|pop\|close\|clear\|test\|set\|get\|unset\|rules\|rule\|waybar` · `bar show\|use\|edit\|reload` · `fav list\|add\|rm\|run` · `preset list\|show\|apply\|save\|rm` · `menu [name]` · `desk show\|get\|set\|unset\|apply\|path\|edit` |
 | System | `wizard` · `pkg list\|missing\|install\|remove\|add\|forget\|info` |
 | Meta | `completion bash\|zsh\|fish` · `version` · `help [command]` |
 
@@ -154,6 +154,24 @@ diff against the live file. Its title shows whether the watcher service is activ
 `r` restore the selected version (after a confirmation; the owning module is reloaded) · `v` view its
 content · `s` snap the tracked files now · `a` track a path · `/` filter. Paths added with `history track`
 are watched and snapped at once by a running watcher.
+
+## Random looks
+
+`hyperspace random` rolls random values for a curated set of look-and-feel options — gaps, border size and
+gradients (theme colors or random hues, never purple), rounding, opacity, dimming, blur, shadows,
+animations — within safe ranges; input, monitors and keyboard are never touched. Before anything changes,
+every module's live files and the desktop state are snapshotted, so nothing is lost.
+
+```sh
+hyperspace random                 # 6 random options (--count N, --all, --wild adds layout & co.)
+hyperspace random --theme --wall  # also a random theme and wallpaper
+hyperspace random --seed 421337   # repeat a roll you liked
+hyperspace random again           # undo the last roll, roll again
+hyperspace random undo            # exactly the look you had before
+hyperspace random keep cozy       # save the current look as a profile
+hyperspace -n random --all        # show a roll without applying it; -p NAME rolls into a profile
+hyperspace random list            # every option a roll may touch, its range and current value
+```
 
 ## The desktop layer
 

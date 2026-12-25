@@ -212,4 +212,19 @@ echo "x" > "$SBX/extra.conf" && hs history track "$SBX/extra.conf" >/dev/null &&
 if hs history service enable 2>/dev/null; then fail "history service ran in a sandbox"; fi
 ok "history service refuses a sandbox"
 
+# random: curated look rolls with a full snapshot and an exact undo
+sum_look() { cat "$SBX/.config/hypr/hyperspace/"*.lua "$SBX/.config/hypr/user.lua" "$SBX/.config/hyperspace/desktop.conf" 2>/dev/null | md5sum; }
+L0=$(sum_look)
+hs -n random --seed 42 --all >/dev/null && [ "$(sum_look)" = "$L0" ] && ok "random -n changes nothing" || fail "random dry-run"
+a=$(hs -n random --seed 42 --count 5 | md5sum); b=$(hs -n random --seed 42 --count 5 | md5sum)
+[ "$a" = "$b" ] && ok "a seed repeats the same roll" || fail "random seed"
+hs random --seed 42 --all >/dev/null && [ "$(sum_look)" != "$L0" ] && ok "random rolls a new look" || fail "random roll"
+hs --json random show | python3 -c 'import json,sys; d=json.load(sys.stdin); assert d["seed"]==42 and d["snapshot"] and len(d["changes"])>=10' && ok "random show records the roll" || fail "random show"
+hs random again --seed 7 --theme >/dev/null && hs random undo >/dev/null && [ "$(sum_look)" = "$L0" ] && ok "random undo restores the exact look (also after again --theme)" || fail "random undo"
+if hs random undo 2>/dev/null; then fail "undo without a roll"; fi
+ok "random undo without a roll refuses"
+hs random --seed 3 >/dev/null && hs -y random keep rolled >/dev/null && hs --json profile list | grep -q '"rolled"' && hs random undo >/dev/null && ok "random keep saves a profile" || fail "random keep"
+if hs random --count 0 2>/dev/null; then fail "random accepted --count 0"; fi
+ok "random rejects bad options"
+
 echo "1..$pass"

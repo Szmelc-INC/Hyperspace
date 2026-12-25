@@ -105,6 +105,7 @@ get
 unset
 options
 hypr
+random
 tui
 profile
 prune
@@ -441,6 +442,7 @@ get
 unset
 options
 hypr
+random
 tui
 profile
 prune
@@ -599,6 +601,18 @@ window-rules
 workspace-rules
 layer-rules' ;;
         cat) return ;;
+      esac; fi ;;
+    random)
+      if [ -z "$sub" ]; then words='roll
+undo
+again
+show
+keep
+list'
+      else case $sub in
+        roll) return ;;
+        again) return ;;
+        keep) return ;;
       esac; fi ;;
     tui) words='components
 packages
