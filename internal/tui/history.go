@@ -249,12 +249,16 @@ func (m *model) historyDiff(v history.Version, n int) string {
 // styleDiff colours a plain diff and cuts every line to the pane width.
 func styleDiff(d string, w int) string {
 	lines := strings.Split(strings.TrimRight(d, "\n"), "\n")
+	hunks := false // ---/+++ are file headers only before the first hunk (Lua comments start with --)
 	for i, l := range lines {
 		l = truncate(strings.ReplaceAll(l, "\t", "    "), w)
 		switch {
 		case i == 0:
 			l = sPaneTitle.Render(l)
-		case strings.HasPrefix(l, "+++"), strings.HasPrefix(l, "---"), strings.HasPrefix(l, "@@"):
+		case strings.HasPrefix(l, "@@"):
+			hunks = true
+			l = sRowDesc.Render(l)
+		case !hunks && (strings.HasPrefix(l, "+++") || strings.HasPrefix(l, "---")):
 			l = sRowDesc.Render(l)
 		case strings.HasPrefix(l, "+"):
 			l = sOn.Render(l)

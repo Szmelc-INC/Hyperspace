@@ -77,6 +77,14 @@ func TestHistoryTab(t *testing.T) {
 		t.Fatal("esc did not return to the file list")
 	}
 
+	run(m.switchTab(tabComponents)) // :history and `hyperspace tui history` reach the tab
+	keys(m, ":")
+	typeText(m, "history")
+	keys(m, "enter")
+	if ht, ok := tabByName("history"); m.tab != tabHistory || !ok || ht != tabHistory {
+		t.Fatalf("palette/tab name: tab %d", m.tab)
+	}
+
 	extra := filepath.Join(m.env.Home, "notes.conf")
 	if err := os.WriteFile(extra, []byte("x\n"), 0o644); err != nil {
 		t.Fatal(err)
