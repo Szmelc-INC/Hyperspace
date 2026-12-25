@@ -423,6 +423,25 @@ var skipName = regexp.MustCompile(`^(\.git|node_modules|__pycache__|[Cc]ache|wat
 // Skip reports whether a name inside a tracked directory is ignored.
 func Skip(name string) bool { return skipName.MatchString(name) }
 
+// Checkout reports whether dir is a git checkout of its own (it holds .git):
+// below a tracked root that is someone else's code — plugin managers clone
+// into ~/.config (tmux, zinit, nvim) — and has its own history already. Track
+// such a directory as a root of its own to version it anyway.
+func Checkout(dir string) bool {
+	_, err := os.Lstat(filepath.Join(dir, ".git"))
+	return err == nil
+}
+
+// inCheckout reports whether p lies in a checkout strictly below root.
+func inCheckout(root, p string) bool {
+	for d := filepath.Dir(p); len(d) > len(root) && strings.HasPrefix(d, root+string(os.PathSeparator)); d = filepath.Dir(d) {
+		if Checkout(d) {
+			return true
+		}
+	}
+	return false
+}
+
 // Files expands roots into the regular files to version.
 func (s *Store) Files(roots []string) []string {
 	var out []string
@@ -450,6 +469,9 @@ func (s *Store) Files(roots []string) []string {
 				return nil
 			}
 			if p == s.Dir || strings.HasPrefix(p, s.Dir+string(os.PathSeparator)) {
+				return filepath.SkipDir
+			}
+			if d.IsDir() && p != r && Checkout(p) {
 				return filepath.SkipDir
 			}
 			if d.IsDir() || seen[p] {

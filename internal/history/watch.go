@@ -53,7 +53,7 @@ func (s *Store) Watch(ctx context.Context, o WatchOpts) error {
 			if err != nil || !d.IsDir() {
 				return nil
 			}
-			if p != dir && Skip(d.Name()) || p == s.Dir {
+			if p != dir && (Skip(d.Name()) || Checkout(p)) || p == s.Dir {
 				return filepath.SkipDir
 			}
 			if !watched[p] {
@@ -103,7 +103,7 @@ func (s *Store) Watch(ctx context.Context, o WatchOpts) error {
 						return false
 					}
 				}
-				return true
+				return !inCheckout(r, p) // a clone that appeared after its directory was watched
 			}
 		}
 		return false

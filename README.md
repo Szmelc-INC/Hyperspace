@@ -143,7 +143,8 @@ newest `history_keep` (10) versions of each file are always kept, older ones bec
 after `history_days` (30), and go only with `history prune -y` (or `history forget FILE -y`). When the store
 passes `history_alert_mb` (256) a desktop notification says what takes the space (at most once a day; the
 watcher checks on every rescan, `history check` on demand). Binary files, files over 2 MiB, `.git`, caches,
-logs, swap and backup files (`*~`, `*.swp`, `*.bak`) are skipped. Objects are content-addressed and
+logs, swap and backup files (`*~`, `*.swp`, `*.bak`) are skipped. So are git checkouts below a tracked directory (plugin managers clone into `~/.config`: tmux, zinit,
+nvim) — they have their own history; `history track DIR` on such a checkout versions it anyway. Objects are content-addressed and
 gzip'd, so unchanged files cost nothing. A restore of a module's file reloads that module.
 
 The TUI's **History** tab (after Sessions: `tab`, `:history` or `hyperspace tui history`) lists the files

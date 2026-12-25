@@ -367,3 +367,26 @@ func TestWatchPicksUpTrackedRoots(t *testing.T) {
 		t.Fatal(err)
 	}
 }
+
+func TestFilesSkipForeignCheckouts(t *testing.T) {
+	s, dir, _ := newStore(t)
+	tmux := filepath.Join(dir, "tmux")
+	write(t, filepath.Join(tmux, "tmux.conf"), "set -g mouse on")
+	plugin := filepath.Join(tmux, "plugins", "catppuccin")
+	write(t, filepath.Join(plugin, ".git", "HEAD"), "ref")
+	write(t, filepath.Join(plugin, "theme.conf"), "x")
+	submodule := filepath.Join(tmux, "plugins", "tpm")
+	write(t, filepath.Join(submodule, ".git"), "gitdir: ../../.git/modules/tpm") // a .git file counts too
+	write(t, filepath.Join(submodule, "tpm"), "y")
+	files := s.Files([]string{tmux})
+	if len(files) != 1 || !strings.HasSuffix(files[0], "tmux.conf") {
+		t.Fatalf("files %v", files)
+	}
+	// tracked on its own, a checkout is versioned after all
+	if files := s.Files([]string{plugin}); len(files) != 1 || !strings.HasSuffix(files[0], "theme.conf") {
+		t.Fatalf("checkout as a root: %v", files)
+	}
+	if !inCheckout(tmux, filepath.Join(plugin, "theme.conf")) || inCheckout(tmux, filepath.Join(tmux, "tmux.conf")) || inCheckout(plugin, filepath.Join(plugin, "theme.conf")) {
+		t.Fatal("inCheckout")
+	}
+}
