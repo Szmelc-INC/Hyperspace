@@ -18,13 +18,15 @@ type WatchOpts struct {
 	OnVersion func(Version)     // a new version was stored
 	OnError   func(error)       // a capture or watch error (the watcher keeps going)
 	OnRescan  func(int)         // after every rescan, with the number of new versions
-	Roots     func() []string   // tracked roots, re-read at every rescan
+	Roots     func() []string   // tracked roots, re-read at every rescan and when the tracked list changes
 	Ready     func(watched int) // the first watches are in place
 	Tick      <-chan time.Time  // tests drive the debounce clock; nil = real 250ms ticker
 }
 
 // Watch versions every change under the tracked roots until ctx ends: files
-// written in an editor, replaced by an atomic save, created or deleted.
+// written in an editor, replaced by an atomic save, created or deleted. The
+// store directory is watched too: when `history track` rewrites the tracked
+// list, new roots are watched and snapped at once.
 func (s *Store) Watch(ctx context.Context, o WatchOpts) error {
 	if o.Debounce == 0 {
 		o.Debounce = time.Second
@@ -62,9 +64,17 @@ func (s *Store) Watch(ctx context.Context, o WatchOpts) error {
 			return nil
 		})
 	}
-	setup := func() {
+	roots := map[string]bool{} // the roots of the last setup
+	setup := func() (added []string) {
 		dirRoots = dirRoots[:0]
+		files = map[string]bool{}
+		prev := roots
+		roots = map[string]bool{}
 		for _, r := range o.Roots() {
+			roots[r] = true
+			if !prev[r] {
+				added = append(added, r)
+			}
 			fi, err := os.Stat(r)
 			switch {
 			case err == nil && fi.IsDir():
@@ -79,6 +89,7 @@ func (s *Store) Watch(ctx context.Context, o WatchOpts) error {
 				}
 			}
 		}
+		return added
 	}
 	interesting := func(p string) bool {
 		if files[p] {
@@ -98,6 +109,13 @@ func (s *Store) Watch(ctx context.Context, o WatchOpts) error {
 		return false
 	}
 
+	storeDir := filepath.Clean(s.Dir)
+	trackedFile := filepath.Clean(s.tracked())
+	if err := os.MkdirAll(storeDir, 0o700); err != nil {
+		report(err)
+	} else if err := w.Add(storeDir); err != nil { // non-recursive: only the tracked list matters
+		report(err)
+	}
 	setup()
 	if o.Ready != nil {
 		o.Ready(len(watched))
@@ -129,6 +147,21 @@ func (s *Store) Watch(ctx context.Context, o WatchOpts) error {
 				return nil
 			}
 			p := filepath.Clean(ev.Name)
+			if filepath.Dir(p) == storeDir { // the store's own files: never versioned
+				if p == trackedFile && (ev.Has(fsnotify.Create) || ev.Has(fsnotify.Write)) {
+					// watches go in before the snap: no edit in between is missed
+					if added := setup(); len(added) > 0 {
+						vs, err := s.Snap(added, "snap", "track")
+						report(err)
+						if o.OnVersion != nil {
+							for _, v := range vs {
+								o.OnVersion(v)
+							}
+						}
+					}
+				}
+				continue
+			}
 			if ev.Has(fsnotify.Create) {
 				if fi, err := os.Stat(p); err == nil && fi.IsDir() && interesting(p) {
 					addDir(p)
