@@ -609,7 +609,8 @@ startup
 rules
 look
 profiles
-sessions' ;;
+sessions
+history' ;;
     profile)
       if [ -z "$sub" ]; then words='list
 save

@@ -72,6 +72,7 @@ hyperspace install         # deploy, then: hyperspace reload
 | **8 Look** | bezier curves and animations |
 | **9 Profiles** | profiles (save, apply, switch, edit, diff, copy, export) and snapshots (restore) |
 | **0 Sessions** | saved window layouts, relaunch missing apps on their workspaces |
+| **History** | config history: versions of every tracked file, diff against live, restore (`tab` or `hyperspace tui history`) |
 
 Keys: `1`–`0` tabs · `j`/`k` move · `a` add · `e` edit · `space` on/off ·
 `d` delete · `J`/`K` reorder · `/` filter · `:` command palette · `F1` help
@@ -144,6 +145,15 @@ passes `history_alert_mb` (256) a desktop notification says what takes the space
 watcher checks on every rescan, `history check` on demand). Binary files, files over 2 MiB, `.git`, caches,
 logs, swap and backup files (`*~`, `*.swp`, `*.bak`) are skipped. Objects are content-addressed and
 gzip'd, so unchanged files cost nothing. A restore of a module's file reloads that module.
+
+The TUI's **History** tab (after Sessions: `tab`, `:history` or `hyperspace tui history`) lists the files
+with history, newest change first, with their version count and age; `enter` opens a file's versions
+(`#`, sha, time, size, source, note, deleted ones marked) and the details pane shows the selected version's
+diff against the live file. Its title shows whether the watcher service is active (start it with
+`hyperspace history service enable`). Keys: `enter` versions / scroll the diff · `esc` back to the files ·
+`r` restore the selected version (after a confirmation; the owning module is reloaded) · `v` view its
+content · `s` snap the tracked files now · `a` track a path · `/` filter. Paths added with `history track`
+are watched and snapped at once by a running watcher.
 
 ## The desktop layer
 

@@ -190,7 +190,7 @@ complete -c hyperspace -n '__fish_seen_subcommand_from hypr; and __fish_seen_sub
 complete -c hyperspace -n '__fish_seen_subcommand_from hypr; and __fish_seen_subcommand_from toggle' -a 'binds monitors vars env autostart curves animations devices gestures window-rules workspace-rules layer-rules'
 complete -c hyperspace -n '__fish_seen_subcommand_from hypr; and __fish_seen_subcommand_from move' -a 'binds monitors vars env autostart curves animations devices gestures window-rules workspace-rules layer-rules'
 complete -c hyperspace -n '__fish_seen_subcommand_from hypr; and __fish_seen_subcommand_from cat' -a '(hyperspace __complete none 2>/dev/null)'
-complete -c hyperspace -n '__fish_seen_subcommand_from tui' -a 'components packages binds settings displays startup rules look profiles sessions'
+complete -c hyperspace -n '__fish_seen_subcommand_from tui' -a 'components packages binds settings displays startup rules look profiles sessions history'
 complete -c hyperspace -n '__fish_seen_subcommand_from profile; and not __fish_seen_subcommand_from list save update apply switch diff status show current note rename copy rm export import' -a list -d 'Profiles (--json)'
 complete -c hyperspace -n '__fish_seen_subcommand_from profile; and not __fish_seen_subcommand_from list save update apply switch diff status show current note rename copy rm export import' -a save -d 'Capture live configs (-m note, --from repo|profile:<name>)'
 complete -c hyperspace -n '__fish_seen_subcommand_from profile; and not __fish_seen_subcommand_from list save update apply switch diff status show current note rename copy rm export import' -a update -d 'Re-capture live configs into an existing profile'

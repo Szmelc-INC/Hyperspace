@@ -23,6 +23,9 @@ var hyprTabs = []int{tabBinds, tabSettings, tabDisplays, tabStartup, tabRules, t
 // tabKey handles the keys whose meaning depends on the tab.
 func (m *model) tabKey(s string) tea.Cmd {
 	r := m.selected()
+	if m.tab == tabHistory {
+		return m.historyKey(s, r)
+	}
 	switch s {
 	case "a", "n", "insert":
 		return m.add()

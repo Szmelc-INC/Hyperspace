@@ -7,6 +7,7 @@ import (
 
 	"github.com/Szmelc-INC/Hyperspace/internal/cli"
 	"github.com/Szmelc-INC/Hyperspace/internal/core"
+	"github.com/Szmelc-INC/Hyperspace/internal/history"
 	"github.com/Szmelc-INC/Hyperspace/internal/hypr"
 	L "github.com/Szmelc-INC/Hyperspace/internal/luadata"
 	"github.com/Szmelc-INC/Hyperspace/internal/session"
@@ -23,10 +24,11 @@ const (
 	tabLook
 	tabProfiles
 	tabSessions
+	tabHistory
 	tabCount
 )
 
-var tabTitles = [tabCount]string{"Components", "Packages", "Binds", "Settings", "Displays", "Startup", "Rules", "Look", "Profiles", "Sessions"}
+var tabTitles = [tabCount]string{"Components", "Packages", "Binds", "Settings", "Displays", "Startup", "Rules", "Look", "Profiles", "Sessions", "History"}
 
 // tabCollections are the hypr collections each tab edits.
 var tabCollections = map[int][]string{
@@ -75,6 +77,10 @@ type row struct {
 	prof *core.Profile
 	snap *core.SnapInfo
 	sess *session.Session
+
+	hpath string           // history: the file
+	hver  *history.Version // history: one version of it (nil on the file list)
+	hnum  int              // history: version number (1 = newest) or version count
 }
 
 func (r *row) matches(f string) bool {
@@ -158,6 +164,13 @@ func (m *model) loadTab(t int) error {
 			}
 			rows = append(rows, row{key: "snap:" + s.ID, kind: "snapshot", name: s.ID, value: fmt.Sprintf("%d files", s.Files), desc: desc, snap: s})
 		}
+	case tabHistory:
+		hr, err := m.historyRows()
+		if err != nil {
+			m.rows[t] = nil
+			return err
+		}
+		rows = hr
 	case tabSessions:
 		ss := session.List(m.env)
 		for i := range ss {

@@ -1,6 +1,6 @@
 // Package tui is the interactive `hyperspace` manager: tabs for components,
-// packages, binds, settings, displays, startup, rules, look, profiles and
-// sessions, with context help (F1), a command palette (:) and forms for
+// packages, binds, settings, displays, startup, rules, look, profiles,
+// sessions and config history, with context help (F1), a command palette (:) and forms for
 // every item. Hyprland edits are verified by Hyprland before they are saved.
 package tui
 
@@ -51,6 +51,9 @@ type model struct {
 	cfg        *hypr.Config
 	snap       *core.Snapshot // one snapshot per TUI run holds the originals
 	allOptions bool
+	histFile   string // History tab: the file whose versions are listed ("" = file list)
+	histFilter string // the file list's filter while a file is open
+	histSvc    string // watcher service state, read when the tab loads
 	info       map[string]string
 	quitting   bool
 }
@@ -207,6 +210,9 @@ func (m *model) selectionChanged() tea.Cmd {
 	case r.sess != nil:
 		s := *r.sess
 		return func() tea.Msg { return infoMsg{key, sessionPlanMD(s)} }
+	case r.hver != nil:
+		v, n := *r.hver, r.hnum
+		return func() tea.Msg { return infoMsg{key, m.historyDiff(v, n)} }
 	}
 	return nil
 }
@@ -428,6 +434,9 @@ func (m *model) key(k tea.KeyMsg) tea.Cmd {
 			m.filter[m.tab] = ""
 			return m.selectionChanged()
 		}
+		if m.tab == tabHistory {
+			return m.historyBack()
+		}
 	case "f1":
 		m.modal = newTextModal("Help — "+tabTitles[m.tab], tabHelp(m.tab))
 	case "?":
@@ -446,6 +455,9 @@ func (m *model) key(k tea.KeyMsg) tea.Cmd {
 	case "enter":
 		if m.tab == tabSettings {
 			return m.edit()
+		}
+		if r := m.selected(); m.tab == tabHistory && r != nil && r.hver == nil {
+			return m.openHistory(r.hpath)
 		}
 		m.focusDetail = true
 	default:
@@ -531,16 +543,19 @@ func (m *model) tabMode() int {
 
 func (m *model) tabLabel(t, mode int) string {
 	num := strconv.Itoa((t + 1) % 10)
-	label := num + " " + tabTitles[t]
+	if t >= 10 { // no digit key reaches it: tab/shift+tab, :history or `hyperspace tui history`
+		num = ""
+	}
+	label := strings.TrimSpace(num + " " + tabTitles[t])
 	switch mode {
 	case 1:
-		label = num + " " + tabTitles[t][:3]
+		label = strings.TrimSpace(num + " " + tabTitles[t][:3])
 	case 2:
-		label = num
+		label = firstNonEmpty(num, tabTitles[t][:1])
 	}
 	if t == m.tab {
 		if mode == 2 {
-			label = num + " " + tabTitles[t]
+			label = strings.TrimSpace(num + " " + tabTitles[t])
 		}
 		return sTabActive.Render(label)
 	}
@@ -598,6 +613,9 @@ func (m *model) listView(w, h int) string {
 	if m.tab == tabSettings && m.allOptions {
 		title += sRowDesc.Render("  all options")
 	}
+	if m.tab == tabHistory {
+		title += m.historyTitle()
+	}
 	lines := []string{lipgloss.NewStyle().MaxWidth(inner).Render(" " + title), ""}
 	if e := m.errs[m.tab]; e != "" {
 		lines = append(lines, sStatusEr.Width(inner).Render(" ✘ "+e))
@@ -629,6 +647,10 @@ func (m *model) rowLine(r *row, sel bool, w int) string {
 		mark = sRowDesc.Render("◷ ")
 	case r.sess != nil:
 		mark = sRowDesc.Render("▣ ")
+	case r.hver != nil && r.hver.Gone, r.hpath != "" && r.warn == "deleted":
+		mark = sWarn.Render("✘ ")
+	case r.hpath != "":
+		mark = sRowDesc.Render("◷ ")
 	case r.mod != nil:
 		mark = sOn.Render("◆ ")
 	case r.opt != "" && !r.set:
@@ -645,8 +667,13 @@ func (m *model) rowLine(r *row, sel bool, w int) string {
 		nameW = min(max(w/2, 16), 40)
 	} else if r.value == "" {
 		nameW = max(nameW, (w-kindW)*3/5) // e.g. autostart: the command is the name
+	} else if r.hpath != "" && r.hver == nil {
+		nameW = max(nameW, w*11/20) // history files: the path is what matters
 	}
 	name := truncate(r.name, nameW)
+	if r.hpath != "" && r.hver == nil {
+		name = truncLeft(r.name, nameW)
+	}
 	rest := r.value
 	if r.desc != "" && m.tab != tabSettings {
 		if rest != "" {
@@ -699,6 +726,8 @@ func emptyHint(t int, filtered bool) string {
 		return "no profiles yet — a saves the live configs as one"
 	case tabSessions:
 		return "no sessions yet — a saves the open windows"
+	case tabHistory:
+		return "no history yet — s stores the tracked files now, a tracks a path"
 	}
 	return "nothing here"
 }
@@ -719,11 +748,19 @@ func (m *model) detailView(w, h int) string {
 		m.detailKey = ""
 	}
 	if key != m.detailKey {
-		md := tabHelp(m.tab)
-		if r != nil {
-			md = m.detailMD(r)
+		if r != nil && r.hver != nil { // a diff: plain text, styled here
+			d, ok := m.info[r.key]
+			if !ok {
+				d = "computing the diff…"
+			}
+			m.detail.SetContent(styleDiff(d, inner-2))
+		} else {
+			md := tabHelp(m.tab)
+			if r != nil {
+				md = m.detailMD(r)
+			}
+			m.detail.SetContent(renderMarkdown(md, inner-4))
 		}
-		m.detail.SetContent(renderMarkdown(md, inner-4))
 		m.detail.GotoTop()
 		m.detailKey = key
 	}
@@ -755,6 +792,12 @@ func (m *model) footer() string {
 		parts = []string{k("a", "save"), k("r", "apply/restore"), k("s", "switch"), k("e", "edit"), k("v", "diff"), k("d", "delete")}
 	case tabSessions:
 		parts = []string{k("a", "save"), k("r", "restore"), k("d", "delete")}
+	case tabHistory:
+		if m.histFile == "" {
+			parts = []string{k("enter", "versions"), k("s", "snap now"), k("a", "track")}
+		} else {
+			parts = []string{k("r", "restore"), k("v", "view"), k("enter", "scroll diff"), k("esc", "back"), k("s", "snap now"), k("a", "track")}
+		}
 	case tabBinds:
 		parts = []string{k("␣", "on/off"), k("a", "add"), k("e", "edit"), k("x", "run"), k("J/K", "move"), k("d", "delete")}
 	default:
@@ -803,6 +846,21 @@ func truncate(s string, w int) string {
 		r = r[:len(r)-1]
 	}
 	return string(r) + "…"
+}
+
+// truncLeft keeps the end of s (file paths): …/kitty/kitty.conf.
+func truncLeft(s string, w int) string {
+	if lipgloss.Width(s) <= w {
+		return s
+	}
+	if w <= 1 {
+		return ""
+	}
+	r := []rune(s)
+	for len(r) > 0 && lipgloss.Width(string(r)) > w-1 {
+		r = r[1:]
+	}
+	return "…" + string(r)
 }
 
 func pad(s string, w int) string { return s + strings.Repeat(" ", max(w-lipgloss.Width(s), 0)) }

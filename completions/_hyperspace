@@ -213,7 +213,7 @@ _hyperspace() {
               cat) local -a vals; vals=(${(f)"$(hyperspace __complete none 2>/dev/null)"}); compadd -a vals ;;
             esac
           fi ;;
-        tui) compadd -- 'components' 'packages' 'binds' 'settings' 'displays' 'startup' 'rules' 'look' 'profiles' 'sessions' ;;
+        tui) compadd -- 'components' 'packages' 'binds' 'settings' 'displays' 'startup' 'rules' 'look' 'profiles' 'sessions' 'history' ;;
         profile)
           if (( CURRENT == 2 )); then
             local -a subs; subs=('list:Profiles (--json)' 'save:Capture live configs (-m note, --from repo|profile <name>)' 'update:Re-capture live configs into an existing profile' 'apply:Install a profile over the live configs' 'switch:Save the active profile, then apply another' 'diff:Diff profile → live' 'status:Compare a profile with live per module' 'show:Details and files' 'current:Name of the active profile' 'note:Set the note' 'rename:Rename' 'copy:Duplicate' 'rm:Delete' 'export:Write <name>.tar.gz' 'import:Import an exported profile' )
